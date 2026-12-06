@@ -78,89 +78,174 @@ pre{background:#ebf3f7;padding:10px;border-radius:8px;overflow:auto;line-height:
 <header class="hero">
 <h1>CLP_knowledge_sharing_guideline</h1>
 <p>Hướng dẫn dựng bài present <strong>Low-Power Verification from Post-Synthesis to Post-Route</strong> cho team Physical Design.</p>
-<p>Đi theo mạch từ power intent và cell low-power tới việc Conformal đối chiếu Liberty, UPF và PG netlist, rồi áp dụng vào hai crossing của project SOC/PCP.</p>
-<p class="meta">17 slide chính · Khoảng 24:05 phút nội dung · Thời gian hỏi đáp tính riêng</p>
+<p>Bắt đầu từ lý do chip cần Low Power, rồi đi từ power domain và cell low-power tới cách Conformal đối chiếu UPF, Liberty và PG netlist trên hai crossing của project SOC/PCP.</p>
+<p class="meta">18 slide chính · Khoảng 25:30 phút nội dung · Thời gian hỏi đáp tính riêng</p>
 <button class="print" type="button" onclick="window.print()">In / lưu PDF</button>
 </header>
 <div class="shell">
 <aside id="toc" class="sidebar" aria-label="Mục lục">
 <h2>Mục lục slide</h2>
-<p class="nav-group">Mở bài</p><ol><li><a href="#slide-01"><span class="nav-index">01</span><span>Objective &amp; Scope</span></a></li><li><a href="#slide-02"><span class="nav-index">02</span><span>Why Low-Power Verification?</span></a></li></ol><p class="nav-group">Kiến trúc low-power</p><ol><li><a href="#slide-03"><span class="nav-index">03</span><span>Power Domains &amp; Supply Network</span></a></li><li><a href="#slide-04"><span class="nav-index">04</span><span>Boundary Cells: LS, ISO &amp; ELS</span></a></li><li><a href="#slide-05"><span class="nav-index">05</span><span>Power Switch, Retention &amp; Always-On</span></a></li><li><a href="#slide-06"><span class="nav-index">06</span><span>Power States &amp; Control Sequence</span></a></li></ol><p class="nav-group">UPF vào design</p><ol><li><a href="#slide-07"><span class="nav-index">07</span><span>Project Architecture: SOC / PCP / MEM</span></a></li><li><a href="#slide-08"><span class="nav-index">08</span><span>From UPF Command to Level Shifter</span></a></li></ol><p class="nav-group">Flow và cơ chế kiểm</p><ol><li><a href="#slide-09"><span class="nav-index">09</span><span>Where to Run LPC</span></a></li><li><a href="#slide-10"><span class="nav-index">10</span><span>How Conformal Evaluates PG Connectivity</span></a></li><li><a href="#slide-11"><span class="nav-index">11</span><span>Baseline Setup &amp; Coverage</span></a></li></ol><p class="nav-group">Case study, kết quả và bàn giao</p><ol><li><a href="#slide-12"><span class="nav-index">12</span><span>Case A · Standalone LS: MEM → SOC</span></a></li><li><a href="#slide-13"><span class="nav-index">13</span><span>Case B · Isolation: SOC → PCP</span></a></li><li><a href="#slide-14"><span class="nav-index">14</span><span>Experiments: What Can the Flow Catch?</span></a></li><li><a href="#slide-15"><span class="nav-index">15</span><span>Violation Debug Walkthrough</span></a></li><li><a href="#slide-16"><span class="nav-index">16</span><span>Results &amp; Validation Status</span></a></li><li><a href="#slide-17"><span class="nav-index">17</span><span>Proposed LPC Flow &amp; Takeaways</span></a></li></ol>
+<p class="nav-group">Mở bài</p><ol><li><a href="#slide-01"><span class="nav-index">01</span><span>What Is Low Power in a Chip?</span></a></li><li><a href="#slide-02"><span class="nav-index">02</span><span>Objective &amp; Scope</span></a></li><li><a href="#slide-03"><span class="nav-index">03</span><span>Why Low-Power Verification?</span></a></li></ol><p class="nav-group">Kiến trúc low-power</p><ol><li><a href="#slide-04"><span class="nav-index">04</span><span>Power Domains &amp; Supply Network</span></a></li><li><a href="#slide-05"><span class="nav-index">05</span><span>Boundary Cells: LS, ISO &amp; ELS</span></a></li><li><a href="#slide-06"><span class="nav-index">06</span><span>Power Switch, Retention &amp; Always-On</span></a></li><li><a href="#slide-07"><span class="nav-index">07</span><span>Power States &amp; Control Sequence</span></a></li></ol><p class="nav-group">UPF vào design</p><ol><li><a href="#slide-08"><span class="nav-index">08</span><span>Project Architecture: SOC / PCP / MEM</span></a></li><li><a href="#slide-09"><span class="nav-index">09</span><span>From UPF Command to Level Shifter</span></a></li></ol><p class="nav-group">Flow và cơ chế kiểm</p><ol><li><a href="#slide-10"><span class="nav-index">10</span><span>Where to Run LPC</span></a></li><li><a href="#slide-11"><span class="nav-index">11</span><span>How Conformal Evaluates PG Connectivity</span></a></li><li><a href="#slide-12"><span class="nav-index">12</span><span>Baseline Setup &amp; Coverage</span></a></li></ol><p class="nav-group">Case study, kết quả và bàn giao</p><ol><li><a href="#slide-13"><span class="nav-index">13</span><span>Case A · Standalone LS: MEM → SOC</span></a></li><li><a href="#slide-14"><span class="nav-index">14</span><span>Case B · Isolation: SOC → PCP</span></a></li><li><a href="#slide-15"><span class="nav-index">15</span><span>Experiments: What Can the Flow Catch?</span></a></li><li><a href="#slide-16"><span class="nav-index">16</span><span>Violation Debug Walkthrough</span></a></li><li><a href="#slide-17"><span class="nav-index">17</span><span>Results &amp; Validation Status</span></a></li><li><a href="#slide-18"><span class="nav-index">18</span><span>Proposed LPC Flow &amp; Takeaways</span></a></li></ol>
 <a href="#backup"><span class="nav-index">↳</span><span>Phụ lục và chuẩn bị trước buổi nói</span></a>
 </aside>
 <main>
 <article id="slide-01" class="slide" aria-labelledby="title-01">
 <header class="slide-head">
 <span class="slide-num" aria-label="Slide 1">01</span>
-<div><h2 id="title-01">Objective &amp; Scope</h2><p>Bài nghiên cứu sẽ kiểm gì, ở giai đoạn nào?</p></div>
+<div><h2 id="title-01">What Is Low Power in a Chip?</h2><p>Chip giảm công suất ở đâu và vẫn giữ đúng chức năng bằng cách nào?</p></div>
+<time datetime="PT85S">1:25</time>
+</header>
+<div class="mock" aria-label="Minh họa slide 1">
+<p class="visual-note" style="margin:0 0 10px"><strong>Low-power design</strong> dùng các kỹ thuật để giảm công suất khi chip hoạt động và khi nghỉ, đồng thời giữ đúng chức năng trong các mode nguồn đã thiết kế.</p>
+<div class="embedded overflow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 451" role="img" aria-labelledby="lp-intro-title lp-intro-desc">
+<title id="lp-intro-title">Low-power architecture in a chip</title>
+<desc id="lp-intro-desc">A power switch feeds a switchable 0.8 V CPU. Its data passes through a level shifter and a 1.2 V powered isolation cell before reaching an always-on sink. A retention register has a backup rail. An always-on controller drives isolation control.</desc>
+<defs><marker id="lp-intro-data-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#255a81"/></marker>
+<marker id="lp-intro-control-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#996321"/></marker></defs>
+<g font-family="system-ui,sans-serif" fill="#19354c">
+<rect x="1" y="1" width="1098" height="449" rx="14" fill="#f5f9fc" stroke="#ccdce8"/>
+<rect x="26" y="18" width="244" height="61" rx="9" fill="#eee9f8" stroke="#baa9d8"/>
+<rect x="317" y="18" width="174" height="61" rx="9" fill="#fff2de" stroke="#d3b285"/>
+<rect x="538" y="18" width="229" height="61" rx="9" fill="#eee9f8" stroke="#baa9d8"/>
+<rect x="802" y="18" width="272" height="61" rx="9" fill="#e7f4ee" stroke="#9ec9b7"/>
+<g font-size="16" font-weight="750">
+<text x="43" y="44">VDD_CORE_IN · 0.8 V</text><text x="334" y="44">Power switch</text>
+<text x="553" y="44">VDD_CORE_SW · 0.8 V</text><text x="819" y="44">VDD_AON · 1.2 V</text>
+</g>
+<g font-size="13"><text x="43" y="66">Upstream rail stays ON here</text><text x="334" y="66">Gates the CPU rail</text>
+<text x="553" y="66">Switched rail</text><text x="819" y="66">Always-on rail</text></g>
+<g fill="none" stroke-width="3">
+<path d="M270 49H317M491 49H538" stroke="#705093"/>
+<path d="M653 79V101H478V210M478 120H305V152" stroke="#705093"/>
+<path d="M954 79V137H578V210M695 137V210M954 137H1030V152" stroke="#25735d"/>
+</g>
+<circle cx="478" cy="120" r="4" fill="#705093"/>
+<circle cx="695" cy="137" r="4" fill="#25735d"/><circle cx="954" cy="137" r="4" fill="#25735d"/>
+<rect x="27" y="152" width="331" height="231" rx="11" fill="#f0edf9" stroke="#baa9d8" stroke-width="2"/>
+<rect x="747" y="152" width="327" height="231" rx="11" fill="#e9f5ef" stroke="#9ec9b7" stroke-width="2"/>
+<text x="43" y="182" font-size="19" font-weight="750">PD_CPU · switchable</text>
+<text x="763" y="182" font-size="19" font-weight="750">PD_AON · always on</text>
+<path d="M305 152V211" fill="none" stroke="#705093" stroke-width="3"/>
+<path d="M1030 152V211M1030 190H1062V328H1051" fill="none" stroke="#25735d" stroke-width="3"/>
+<circle cx="1030" cy="190" r="4" fill="#25735d"/>
+<rect x="52" y="211" width="281" height="65" rx="8" fill="#fff" stroke="#baa9d8"/>
+<text x="66" y="237" font-size="16" font-weight="750">CPU logic</text><text x="66" y="258" font-size="13">Clock gating reduces switching</text>
+<rect x="52" y="300" width="281" height="58" rx="8" fill="#fff" stroke="#baa9d8"/>
+<text x="66" y="324" font-size="16" font-weight="750">Retention register</text>
+<text x="66" y="345" font-size="13">VDD_RET remains ON in sleep</text>
+<rect x="420" y="210" width="212" height="77" rx="8" fill="#fff" stroke="#92b3cb"/>
+<text x="526" y="238" text-anchor="middle" font-size="18" font-weight="750">Level shifter</text>
+<text x="526" y="264" text-anchor="middle" font-size="14">0.8 V → 1.2 V</text>
+<rect x="649" y="210" width="89" height="77" rx="8" fill="#fff" stroke="#d3b285"/>
+<text x="694" y="238" text-anchor="middle" font-size="17" font-weight="750">ISO</text>
+<text x="694" y="264" text-anchor="middle" font-size="13">Clamp 0</text>
+<rect x="770" y="211" width="281" height="65" rx="8" fill="#fff" stroke="#9ec9b7"/>
+<text x="785" y="237" font-size="16" font-weight="750">Always-on sink</text>
+<text x="785" y="258" font-size="13">Receives data or safe clamp</text>
+<rect x="770" y="300" width="281" height="58" rx="8" fill="#fff" stroke="#9ec9b7"/>
+<text x="785" y="324" font-size="16" font-weight="750">Always-on controller</text>
+<text x="785" y="345" font-size="13">ISO, switch, save / restore control</text>
+<g fill="none" stroke="#255a81" stroke-width="3" marker-end="url(#lp-intro-data-arrow)">
+<path d="M333 246H414"/><path d="M632 246H646"/><path d="M738 246H766"/>
+</g>
+<path d="M770 327H694V291" fill="none" stroke="#996321" stroke-dasharray="6 5" stroke-width="2.5" marker-end="url(#lp-intro-control-arrow)"/>
+<text x="403" y="347" font-size="13" fill="#785426">Dashed path = control</text>
+<text x="26" y="410" font-size="14" font-weight="700">Violet: CPU supply · Green: AON supply · Blue arrows: data · Common VSS omitted</text>
+<text x="26" y="432" font-size="13" fill="#47627a">VDD_RET denotes a backup rail compatible with the retention cell. Its source and bias are not shown.</text>
+</g>
+</svg>
+</div>
+<div class="overflow" style="margin-top:10px">
+<table><thead><tr><th scope="col">Mode minh họa</th><th scope="col">PD_CPU</th><th scope="col">PD_AON</th><th scope="col">Chip làm gì?</th></tr></thead>
+<tbody>
+<tr><th scope="row">Active</th><td>VDD_CORE_SW ON</td><td>VDD_AON ON</td><td>CPU xử lý data. LS chuyển mức 0.8 V → 1.2 V. ISO cho tín hiệu đi qua.</td></tr>
+<tr><th scope="row">Sleep</th><td>VDD_CORE_SW OFF</td><td>VDD_AON ON</td><td>Switch ngắt nguồn CPU để giảm leakage. ISO dùng VDD_AON để giữ clamp 0. Retention rail còn nguồn để giữ state đã lưu.</td></tr>
+</tbody></table>
+</div>
+<p class="visual-note amber">Ví dụ kiến trúc. Các mức điện áp, clamp 0 và trình tự nguồn trong hình dùng để minh họa; sơ đồ SOC/PCP của project nằm ở slide 08.</p>
+</div>
+<div class="instruction">
+<div><h3>Cách dựng slide</h3><ol>
+<li>Viết một câu định nghĩa ở đầu slide. Bên dưới vẽ hai power domain, một miền có thể tắt và một miền luôn bật.</li>
+<li>Theo đường data CPU → LS → ISO → AON sink. Chỉ power switch trên đường cấp nguồn, retention register trên rail dự phòng và controller ở miền always-on.</li>
+<li>Dùng hai hàng Active / Sleep để trả lời <strong>chip tiết kiệm gì</strong> và <strong>phần nào vẫn hoạt động</strong>. Clock gating giảm switching khi clock nhánh dừng. Power gating giảm leakage của logic đã ngắt nguồn.</li>
+</ol></div>
+<div><h3>Lời dẫn gợi ý</h3><p class="speaker">Khi CPU có việc, cả hai miền hoạt động và dữ liệu đi qua level shifter. Khi CPU nghỉ, chip có thể tắt nguồn phần CPU để giảm leakage. Miền always-on vẫn giữ control và isolation, còn retention giữ trạng thái được chọn để phục hồi. Từ đây, câu hỏi của CLP là các cell, nguồn và control có được nối đúng để hành vi đó xảy ra không.</p>
+<h3>Bằng chứng cần chuẩn bị</h3><p>Dùng hình này làm ví dụ mở đầu. Khi chuyển sang project, lấy topology và power state từ UPF, rồi lấy PG binding và pin function từ netlist và Liberty tương ứng.</p></div>
+</div>
+<a class="back" href="#toc">Về mục lục</a>
+</article><article id="slide-02" class="slide" aria-labelledby="title-02">
+<header class="slide-head">
+<span class="slide-num" aria-label="Slide 2">02</span>
+<div><h2 id="title-02">Objective &amp; Scope</h2><p>Bài nghiên cứu sẽ kiểm gì, ở giai đoạn nào?</p></div>
 <time>0:45</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 1"><div class="chain"><div class="node blue"><strong>Genus Post-Synthesis</strong><span>Mapped netlist và power intent</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>Innovus Post-Route</strong><span>PG-connected netlist và implementation cuối</span></div></div><p class="visual-note ">Final ECO cần chạy lại khi revision cuối thay đổi đối tượng hoặc kết nối thuộc phạm vi LPC.</p></div>
+<div class="mock" aria-label="Minh họa slide 2"><div class="chain"><div class="node blue"><strong>Genus Post-Synthesis</strong><span>Mapped netlist và power intent</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>Innovus Post-Route</strong><span>PG-connected netlist và implementation cuối</span></div></div><p class="visual-note ">Final ECO cần chạy lại khi revision cuối thay đổi đối tượng hoặc kết nối thuộc phạm vi LPC.</p></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Đặt tiêu đề bài nói là <strong>Low-Power Verification from Post-Synthesis to Post-Route</strong>.</li><li>Ghi ba mục tiêu ngắn: hiểu power intent, trace cell/PG thực tế, có quy trình debug có thể tái lập.</li><li>Mở bài bằng câu hỏi “Tool lấy bằng chứng nào để nói một crossing được bảo vệ?”</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Bài này đi từ một yêu cầu trong UPF tới chân và rail thật trong netlist, rồi dùng report để xác nhận phép kiểm.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Tên flow, mốc Genus và mốc Innovus của project. Nếu biết release và revision, ghi trong phần mở đầu hoặc backup.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-02" class="slide" aria-labelledby="title-02">
+</article><article id="slide-03" class="slide" aria-labelledby="title-03">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 2">02</span>
-<div><h2 id="title-02">Why Low-Power Verification?</h2><p>Vì sao isolation cell đã được chèn vẫn có thể mất clamp?</p></div>
+<span class="slide-num" aria-label="Slide 3">03</span>
+<div><h2 id="title-03">Why Low-Power Verification?</h2><p>Vì sao isolation cell đã được chèn vẫn có thể mất clamp?</p></div>
 <time>1:00</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 2"><div class="overflow"><table><thead><tr><th scope="col">Tình trạng minh họa</th><th scope="col">SOC source</th><th scope="col">Rail cấp cho ISO</th><th scope="col">PCP sink quan sát</th></tr></thead><tbody><tr><th scope="row">NORMAL</th><td>ON</td><td>ON</td><td>Data truyền qua</td></tr><tr><th scope="row">SHUTDOWN · rail đúng</th><td>OFF</td><td>VDD_PCP vẫn ON</td><td>Clamp 0</td></tr><tr><th scope="row">SHUTDOWN · rail sai</th><td>OFF</td><td>VDD_SOC cũng OFF</td><td>Giá trị clamp mất đảm bảo</td></tr></tbody></table></div><p class="visual-note amber">Ví dụ giả định PCP còn ON. Tên state và rail thực hiện clamp cần lấy từ project.</p></div>
+<div class="mock" aria-label="Minh họa slide 3"><div class="overflow"><table><thead><tr><th scope="col">Tình trạng minh họa</th><th scope="col">SOC source</th><th scope="col">Rail cấp cho ISO</th><th scope="col">PCP sink quan sát</th></tr></thead><tbody><tr><th scope="row">NORMAL</th><td>ON</td><td>ON</td><td>Data truyền qua</td></tr><tr><th scope="row">SHUTDOWN · rail đúng</th><td>OFF</td><td>VDD_PCP vẫn ON</td><td>Clamp 0</td></tr><tr><th scope="row">SHUTDOWN · rail sai</th><td>OFF</td><td>VDD_SOC cũng OFF</td><td>Giá trị clamp mất đảm bảo</td></tr></tbody></table></div><p class="visual-note amber">Ví dụ giả định PCP còn ON. Tên state và rail thực hiện clamp cần lấy từ project.</p></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Đưa lên slide cùng một đường SOC → ISO → PCP ở normal và shutdown.</li><li>Tô nổi rail cấp clamp. Giữ cùng topology để người nghe thấy khác biệt chỉ xuất hiện theo state.</li><li>Giải thích vai trò CLP bên cạnh LEC, STA và LVS bằng chính câu hỏi về clamp theo state.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Sự hiện diện của cell và việc data đi qua ở normal mode chưa chứng minh clamp còn hoạt động khi source tắt.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Bảng state, mô tả clamp và rail giả định. Nếu đã có report thật, thay ví dụ bằng cùng loại lỗi có chứng cứ.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-03" class="slide" aria-labelledby="title-03">
+</article><article id="slide-04" class="slide" aria-labelledby="title-04">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 3">03</span>
-<div><h2 id="title-03">Power Domains &amp; Supply Network</h2><p>Domain membership liên quan thế nào tới nguồn của một instance?</p></div>
+<span class="slide-num" aria-label="Slide 4">04</span>
+<div><h2 id="title-04">Power Domains &amp; Supply Network</h2><p>Domain membership liên quan thế nào tới nguồn của một instance?</p></div>
 <time>1:15</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 3"><div class="overflow"><table><thead><tr><th scope="col">Đối tượng</th><th scope="col">Ví dụ</th><th scope="col">Câu hỏi cần trả lời</th></tr></thead><tbody><tr><th scope="row">Supply port / net</th><td>VDD_MEM port → VDD_MEM net</td><td>Nguồn vào scope qua đâu?</td></tr><tr><th scope="row">Supply set / function</th><td>VDD_MEM_SS.power → VDD_MEM</td><td>Net đảm nhiệm vai trò gì?</td></tr><tr><th scope="row">Domain handle</th><td>PCP.vdd_mem_supply → VDD_MEM_SS</td><td>Domain tham chiếu bộ nguồn nào?</td></tr><tr><th scope="row">Instance PG pin</th><td>u_ls/VDDI → VDD_MEM</td><td>Chân trên instance đang nối rail nào?</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 4"><div class="overflow"><table><thead><tr><th scope="col">Đối tượng</th><th scope="col">Ví dụ</th><th scope="col">Câu hỏi cần trả lời</th></tr></thead><tbody><tr><th scope="row">Supply port / net</th><td>VDD_MEM port → VDD_MEM net</td><td>Nguồn vào scope qua đâu?</td></tr><tr><th scope="row">Supply set / function</th><td>VDD_MEM_SS.power → VDD_MEM</td><td>Net đảm nhiệm vai trò gì?</td></tr><tr><th scope="row">Domain handle</th><td>PCP.vdd_mem_supply → VDD_MEM_SS</td><td>Domain tham chiếu bộ nguồn nào?</td></tr><tr><th scope="row">Instance PG pin</th><td>u_ls/VDDI → VDD_MEM</td><td>Chân trên instance đang nối rail nào?</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Vẽ supply port và supply net riêng. Dùng cùng tên trên hình nếu UPF dùng cùng tên.</li><li>Vẽ primary handle và additional handle; ghi domain membership cạnh instance để tránh lẫn với rail.</li><li>Chỉ đúng điểm cần đối chiếu trong PG netlist để xác nhận một chân thực sự dùng nguồn nào.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Power domain gom instance theo intent. Supply set gán vai trò cho các net. Netlist cho biết chân của từng instance thực sự nối vào đâu.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Một câu create_power_domain, một create_supply_set và một PG binding đã trace.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-04" class="slide" aria-labelledby="title-04">
+</article><article id="slide-05" class="slide" aria-labelledby="title-05">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 4">04</span>
-<div><h2 id="title-04">Boundary Cells: LS, ISO &amp; ELS</h2><p>Chuyển mức và clamp là hai việc khác nhau như thế nào?</p></div>
+<span class="slide-num" aria-label="Slide 5">05</span>
+<div><h2 id="title-05">Boundary Cells: LS, ISO &amp; ELS</h2><p>Chuyển mức và clamp là hai việc khác nhau như thế nào?</p></div>
 <time>1:30</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 4"><div class="nodes"><div class="node blue"><strong>LS · đổi mức</strong><span>A = 1 ở miền thấp → Y = 1 ở miền cao</span></div><div class="node green"><strong>ISO · bảo vệ sink</strong><span>Control assert → Y giữ giá trị clamp</span></div><div class="node violet"><strong>ELS · kết hợp</strong><span>Model đã xem có Y = A &amp; EN</span></div></div><div class="overflow"><table><thead><tr><th scope="col">Model minh họa</th><th scope="col">Chế độ truyền</th><th scope="col">Chế độ bảo vệ</th></tr></thead><tbody><tr><th scope="row">Enable LS từ Liberty</th><td>EN = 1 và nguồn cần thiết hợp lệ</td><td>EN = 0 giữ clamp 0 nếu control, VDD, ground và bias hợp lệ</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 5"><div class="nodes"><div class="node blue"><strong>LS · đổi mức</strong><span>A = 1 ở miền thấp → Y = 1 ở miền cao</span></div><div class="node green"><strong>ISO · bảo vệ sink</strong><span>Control assert → Y giữ giá trị clamp</span></div><div class="node violet"><strong>ELS · kết hợp</strong><span>Model đã xem có Y = A &amp; EN</span></div></div><div class="overflow"><table><thead><tr><th scope="col">Model minh họa</th><th scope="col">Chế độ truyền</th><th scope="col">Chế độ bảo vệ</th></tr></thead><tbody><tr><th scope="row">Enable LS từ Liberty</th><td>EN = 1 và nguồn cần thiết hợp lệ</td><td>EN = 0 giữ clamp 0 nếu control, VDD, ground và bias hợp lệ</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Dùng ba hình cùng bố cục source → cell → sink. Với LS, ghi rail phía A và phía Y.</li><li>Với ISO, đánh dấu chân control và rail cấp clamp. Với ELS, ghi mức EN cụ thể từ Liberty đã xem.</li><li>Nói rõ hình ELS là một model riêng. Crossing MEM → SOC trong project đã được trace là standalone LS.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">LS xử lý mức điện áp. ISO giữ giá trị an toàn khi cần bảo vệ. Model ELS có thể làm cả hai, với polarity và nguồn lấy từ Liberty.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Sơ đồ LS, ví dụ ISO và đoạn Liberty EN/Y. Tránh áp dụng function của enable LS cho master standalone.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-05" class="slide" aria-labelledby="title-05">
+</article><article id="slide-06" class="slide" aria-labelledby="title-06">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 5">05</span>
-<div><h2 id="title-05">Power Switch, Retention &amp; Always-On</h2><p>Khi miền chính tắt, những phần nào vẫn phải hoạt động?</p></div>
+<span class="slide-num" aria-label="Slide 6">06</span>
+<div><h2 id="title-06">Power Switch, Retention &amp; Always-On</h2><p>Khi miền chính tắt, những phần nào vẫn phải hoạt động?</p></div>
 <time>1:25</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 5"><div class="nodes"><div class="node blue"><strong>Rail upstream → switch → switched rail</strong><span>Power switch cấp hoặc ngắt nguồn logic chính</span></div><div class="node violet"><strong>Retention rail → retention flop</strong><span>Giữ phần state được chọn; restore theo model</span></div><div class="node green"><strong>Control driver → AON buffer → ISO / RET / switch</strong><span>Giữ đường điều khiển có hiệu lực trong state yêu cầu</span></div></div><p class="visual-note ">Tie cells và multi-rail macros có thể dùng nhiều ngữ cảnh nguồn. Trace chân PG thật ở các instance liên quan.</p></div>
+<div class="mock" aria-label="Minh họa slide 6"><div class="nodes"><div class="node blue"><strong>Rail upstream → switch → switched rail</strong><span>Power switch cấp hoặc ngắt nguồn logic chính</span></div><div class="node violet"><strong>Retention rail → retention flop</strong><span>Giữ phần state được chọn; restore theo model</span></div><div class="node green"><strong>Control driver → AON buffer → ISO / RET / switch</strong><span>Giữ đường điều khiển có hiệu lực trong state yêu cầu</span></div></div><p class="visual-note ">Tie cells và multi-rail macros có thể dùng nhiều ngữ cảnh nguồn. Trace chân PG thật ở các instance liên quan.</p></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Vẽ power switch nằm trên đường PG, retention register ở phần logic, và control đi theo đường riêng.</li><li>Tô ba màu cho switched rail, retention/AON rail và control. Label rõ SAVE/RESTORE là tên chức năng trong hình.</li><li>Nhắc ngắn tie-high/low và multi-rail macro bằng ví dụ PG pin, rồi chuyển sang power sequence.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Tắt nguồn logic chính chỉ an toàn nếu mạch bảo vệ, vùng giữ trạng thái và từng tầng control cần thiết còn được cấp nguồn.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Sơ đồ khái niệm. Chỉ đặt tên controller, retention pin hoặc switch của project nếu đã xác minh.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-06" class="slide" aria-labelledby="title-06">
+</article><article id="slide-07" class="slide" aria-labelledby="title-07">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 6">06</span>
-<div><h2 id="title-06">Power States &amp; Control Sequence</h2><p>Bảng power state và timing diagram trả lời hai câu hỏi nào?</p></div>
+<span class="slide-num" aria-label="Slide 7">07</span>
+<div><h2 id="title-07">Power States &amp; Control Sequence</h2><p>Bảng power state và timing diagram trả lời hai câu hỏi nào?</p></div>
 <time>1:15</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 6"><div class="overflow timing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 239" role="img" aria-labelledby="time-title time-desc">
+<div class="mock" aria-label="Minh họa slide 7"><div class="overflow timing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 239" role="img" aria-labelledby="time-title time-desc">
 <title id="time-title">Trình tự minh họa khi tắt và bật nguồn</title><desc id="time-desc">Save xảy ra trước isolation; rail chính tắt sau isolation, bật lại trước restore. Isolation được gỡ sau restore trong minh họa.</desc>
 <rect width="870" height="239" rx="12" fill="#f6f9fc"/>
 <g font-family="system-ui,sans-serif" fill="#263e54" font-size="15"><text x="190" y="24">Normal</text><text x="355" y="24">Power down</text><text x="548" y="24">Power up</text><text x="744" y="24">Resume</text>
@@ -177,13 +262,13 @@ pre{background:#ebf3f7;padding:10px;border-radius:8px;overflow:auto;line-height:
 <h3>Bằng chứng cần chuẩn bị</h3><p>Dòng add_power_state hoặc nhóm state thực tế nếu có. Đặc tả PMU/sequence nếu muốn xác nhận timing.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-07" class="slide" aria-labelledby="title-07">
+</article><article id="slide-08" class="slide" aria-labelledby="title-08">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 7">07</span>
-<div><h2 id="title-07">Project Architecture: SOC / PCP / MEM</h2><p>Topology thực của project khác ví dụ học UPF ở đâu?</p></div>
+<span class="slide-num" aria-label="Slide 8">08</span>
+<div><h2 id="title-08">Project Architecture: SOC / PCP / MEM</h2><p>Topology thực của project khác ví dụ học UPF ở đâu?</p></div>
 <time>1:30</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 7"><div class="nodes"><div class="node blue"><strong>VDD_SOC_DOMAIN</strong><span>primary → VDD_SOC_SS</span></div><div class="node green"><strong>VDD_PCP_DOMAIN</strong><span>primary → VDD_PCP_SS<br>vdd_mem_supply → VDD_MEM_SS</span></div></div><div class="overflow"><table><thead><tr><th scope="col">Đường cần trace</th><th scope="col">Hướng</th><th scope="col">Bằng chứng đang có</th></tr></thead><tbody><tr><th scope="row">Standalone LS</th><td>MEM → SOC</td><td>Rail ở hai phía từ phần đã trace</td></tr><tr><th scope="row">Isolation</th><td>SOC → PCP</td><td>Hướng đã thống nhất trên sơ đồ; cần strategy và instance để xác nhận placement</td></tr></tbody></table></div><details class="original"><summary>Mở hình tổng thể SOC/PCP có 12 chú thích</summary><div class="overflow embedded"><svg xmlns="http://www.w3.org/2000/svg" id="project-design-svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="project-design-title project-design-desc">
+<div class="mock" aria-label="Minh họa slide 8"><div class="nodes"><div class="node blue"><strong>VDD_SOC_DOMAIN</strong><span>primary → VDD_SOC_SS</span></div><div class="node green"><strong>VDD_PCP_DOMAIN</strong><span>primary → VDD_PCP_SS<br>vdd_mem_supply → VDD_MEM_SS</span></div></div><div class="overflow"><table><thead><tr><th scope="col">Đường cần trace</th><th scope="col">Hướng</th><th scope="col">Bằng chứng đang có</th></tr></thead><tbody><tr><th scope="row">Standalone LS</th><td>MEM → SOC</td><td>Rail ở hai phía từ phần đã trace</td></tr><tr><th scope="row">Isolation</th><td>SOC → PCP</td><td>Hướng đã thống nhất trên sơ đồ; cần strategy và instance để xác nhận placement</td></tr></tbody></table></div><details class="original"><summary>Mở hình tổng thể SOC/PCP có 12 chú thích</summary><div class="overflow embedded"><svg xmlns="http://www.w3.org/2000/svg" id="project-design-svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="project-design-title project-design-desc">
 <title id="project-design-title">UPF 3.0 to Innovus full-design map</title>
 <desc id="project-design-desc">Twelve numbered callouts connect UPF commands to the supply network, SOC and PCP domains, an observed level shifter, example SOC-to-PCP isolation and retention instances, and scoped metadata. MEM is an additional PCP supply association. Dashed boxes show illustrative placement or unresolved power intent.</desc>
 <defs><marker id="project-arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#245979"/></marker></defs>
@@ -324,13 +409,13 @@ pre{background:#ebf3f7;padding:10px;border-radius:8px;overflow:auto;line-height:
 <h3>Bằng chứng cần chuẩn bị</h3><p>Sơ đồ LPC_UPF30_Project đã cập nhật; trích đoạn UPF xác nhận hai association của PCP.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-08" class="slide" aria-labelledby="title-08">
+</article><article id="slide-09" class="slide" aria-labelledby="title-09">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 8">08</span>
-<div><h2 id="title-08">From UPF Command to Level Shifter</h2><p>UPF dẫn đến level shifter trên netlist bằng các bước nào?</p></div>
+<span class="slide-num" aria-label="Slide 9">09</span>
+<div><h2 id="title-09">From UPF Command to Level Shifter</h2><p>UPF dẫn đến level shifter trên netlist bằng các bước nào?</p></div>
 <time>1:40</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 8"><div class="chain"><div class="node blue"><strong>RTL trước khi map</strong><span>u_src/dout → u_dst/din</span></div><span class="arr" aria-hidden="true">→</span><div class="node violet"><strong>UPF chọn crossing</strong><span>set_level_shifter → use_interface_cell</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>PG netlist sau khi map</strong><span>link_l → A / u_ls / Y → link_h</span></div></div><div class="split"><div class="node blue"><strong>Strategy</strong><span><code>-input_supply SS_SRC</code><br><code>-output_supply SS_DST</code></span></div><div class="node green"><strong>Mapping minh họa</strong><span><code>VDDL → input_supply.power</code><br><code>VDDH → output_supply.power</code></span></div></div><details class="original"><summary>Mở hình level shifter 0,8 V → 1,2 V có 8 chú thích</summary><div class="overflow embedded"><svg xmlns="http://www.w3.org/2000/svg" id="level-schematic" viewBox="0 0 1140 525" role="img" aria-labelledby="level-diagram-title level-diagram-desc">
+<div class="mock" aria-label="Minh họa slide 9"><div class="chain"><div class="node blue"><strong>RTL trước khi map</strong><span>u_src/dout → u_dst/din</span></div><span class="arr" aria-hidden="true">→</span><div class="node violet"><strong>UPF chọn crossing</strong><span>set_level_shifter → use_interface_cell</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>PG netlist sau khi map</strong><span>link_l → A / u_ls / Y → link_h</span></div></div><div class="split"><div class="node blue"><strong>Strategy</strong><span><code>-input_supply SS_SRC</code><br><code>-output_supply SS_DST</code></span></div><div class="node green"><strong>Mapping minh họa</strong><span><code>VDDL → input_supply.power</code><br><code>VDDH → output_supply.power</code></span></div></div><details class="original"><summary>Mở hình level shifter 0,8 V → 1,2 V có 8 chú thích</summary><div class="overflow embedded"><svg xmlns="http://www.w3.org/2000/svg" id="level-schematic" viewBox="0 0 1140 525" role="img" aria-labelledby="level-diagram-title level-diagram-desc">
 <title id="level-diagram-title">Sơ đồ level shifter từ UPF 3.0</title>
 <desc id="level-diagram-desc">VDDL của level shifter nối VDD_L. VDDH nối VDD_H. VSS nối ground chung. Data đi từ Q của u_src qua A và Y đến D của u_dst. Tám số đánh dấu lệnh UPF tương ứng.</desc>
 <defs>
@@ -392,117 +477,117 @@ pre{background:#ebf3f7;padding:10px;border-radius:8px;overflow:auto;line-height:
 <h3>Bằng chứng cần chuẩn bị</h3><p>Lấy sơ đồ và đoạn UPF từ Level_Shifter_UPF30_Tu_Lenh_Den_Mach.html. Để quy nguồn gốc instance thật, cần netlist hoặc log của đúng stage.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-09" class="slide" aria-labelledby="title-09">
+</article><article id="slide-10" class="slide" aria-labelledby="title-10">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 9">09</span>
-<div><h2 id="title-09">Where to Run LPC</h2><p>LPC chạy ở mốc nào và mỗi mốc cho thêm bằng chứng gì?</p></div>
+<span class="slide-num" aria-label="Slide 10">10</span>
+<div><h2 id="title-10">Where to Run LPC</h2><p>LPC chạy ở mốc nào và mỗi mốc cho thêm bằng chứng gì?</p></div>
 <time>1:10</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 9"><div class="overflow"><table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Vai trò trong flow</th><th scope="col">Dữ liệu cần giữ</th></tr></thead><tbody><tr><th scope="row">Genus Post-Synthesis</th><td>Baseline chính, xem cell đã map và intent handoff</td><td>Mapped Verilog, UPF, Liberty, report</td></tr><tr><th scope="row">Innovus Init / Place / CTS</th><td>Khoanh stage thay đổi nếu cần debug</td><td>Snapshot, netlist, PG / cell delta</td></tr><tr><th scope="row">Innovus Post-Route</th><td>Baseline chính khi PG explicit đã export</td><td>PG-connected Verilog, UPF, Liberty, report</td></tr><tr><th scope="row">Final ECO</th><td>Rerun theo phạm vi thay đổi</td><td>Final revision và log/report rerun</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 10"><div class="overflow"><table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Vai trò trong flow</th><th scope="col">Dữ liệu cần giữ</th></tr></thead><tbody><tr><th scope="row">Genus Post-Synthesis</th><td>Baseline chính, xem cell đã map và intent handoff</td><td>Mapped Verilog, UPF, Liberty, report</td></tr><tr><th scope="row">Innovus Init / Place / CTS</th><td>Khoanh stage thay đổi nếu cần debug</td><td>Snapshot, netlist, PG / cell delta</td></tr><tr><th scope="row">Innovus Post-Route</th><td>Baseline chính khi PG explicit đã export</td><td>PG-connected Verilog, UPF, Liberty, report</td></tr><tr><th scope="row">Final ECO</th><td>Rerun theo phạm vi thay đổi</td><td>Final revision và log/report rerun</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Vẽ timeline theo thứ tự stage. Tô đậm Post-Synthesis và Post-Route.</li><li>Dưới mỗi mốc chính đặt một dòng input và một dòng evidence.</li><li>Ở mốc giữa, dùng chữ “debug khi có delta” để giải thích khi nào cần lùi checkpoint.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Post-Synthesis chốt thứ Genus bàn giao. Post-Route cho thấy kết nối nguồn của implementation được export.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Danh sách stage thật của flow, tên netlist và revision có ECO nếu áp dụng.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-10" class="slide" aria-labelledby="title-10">
+</article><article id="slide-11" class="slide" aria-labelledby="title-11">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 10">10</span>
-<div><h2 id="title-10">How Conformal Evaluates PG Connectivity</h2><p>Conformal lấy trường nào từ file nào để kiểm một chân PG?</p></div>
+<span class="slide-num" aria-label="Slide 11">11</span>
+<div><h2 id="title-11">How Conformal Evaluates PG Connectivity</h2><p>Conformal lấy trường nào từ file nào để kiểm một chân PG?</p></div>
 <time>2:00</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 10"><div class="nodes"><div class="node blue"><strong>UPF · Expected</strong><span>VDD_PCP_SS.power → VDD_PCP</span></div><div class="node violet"><strong>Liberty · Pin role</strong><span>Y.related_power_pin → VDD</span></div><div class="node green"><strong>PG Verilog · Actual</strong><span>u_iso: .VDD(VDD_SOC)</span></div></div><p class="visual-note amber"><strong>Scenario minh họa</strong> · SOC OFF / PCP ON. Nếu rail cấp clamp thực tế là VDD_SOC và rail đó tắt, Y không còn được đảm bảo giữ clamp.</p></div>
+<div class="mock" aria-label="Minh họa slide 11"><div class="nodes"><div class="node blue"><strong>UPF · Expected</strong><span>VDD_PCP_SS.power → VDD_PCP</span></div><div class="node violet"><strong>Liberty · Pin role</strong><span>Y.related_power_pin → VDD</span></div><div class="node green"><strong>PG Verilog · Actual</strong><span>u_iso: .VDD(VDD_SOC)</span></div></div><p class="visual-note amber"><strong>Scenario minh họa</strong> · SOC OFF / PCP ON. Nếu rail cấp clamp thực tế là VDD_SOC và rail đó tắt, Y không còn được đảm bảo giữ clamp.</p></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Đưa ba trích đoạn lên cùng một hàng. Dùng màu khác nhau cho rail mong đợi, chân được kiểm và rail thực tế.</li><li>Thêm power state dưới bảng. Nói tình huống ON/ON có thể che hậu quả chức năng của binding sai.</li><li>Ghi ở góc hình “minh họa cách đối chiếu”, rồi cho biết rule/state coverage lấy từ report của run.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">UPF xác định yêu cầu, Liberty xác định pin và hành vi, PG Verilog xác định binding đã implement. Cần cả ba để giải thích một lỗi rail.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Dùng bảng trong Conformal_CLP_Doi_Chieu_UPF_PG.html hoặc mở tương tác đổi rail nếu còn thời gian.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-11" class="slide" aria-labelledby="title-11">
+</article><article id="slide-12" class="slide" aria-labelledby="title-12">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 11">11</span>
-<div><h2 id="title-11">Baseline Setup &amp; Coverage</h2><p>Làm sao biết run đã kiểm đúng design và đúng phạm vi?</p></div>
+<span class="slide-num" aria-label="Slide 12">12</span>
+<div><h2 id="title-12">Baseline Setup &amp; Coverage</h2><p>Làm sao biết run đã kiểm đúng design và đúng phạm vi?</p></div>
 <time>1:20</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 11"><div class="overflow"><table><thead><tr><th scope="col">Nhóm</th><th scope="col">Genus Post-Synthesis</th><th scope="col">Innovus Post-Route</th></tr></thead><tbody><tr><th scope="row">Design</th><td>Mapped Verilog, top, hierarchy</td><td>PG-connected Verilog, revision cuối</td></tr><tr><th scope="row">Intent và library</th><td>Original/Generated UPF, thứ tự đọc, Liberty</td><td>UPF đúng stage; cell, macro và PG models</td></tr><tr><th scope="row">Setup</th><td>Release, Verify mode, dofile, rule/waiver</td><td>Giữ phạm vi so sánh và ghi khác biệt</td></tr><tr><th scope="row">Coverage</th><td>Resolved design, crossings, states, rules</td><td>Kiểm thêm PG pin explicit và warning</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 12"><div class="overflow"><table><thead><tr><th scope="col">Nhóm</th><th scope="col">Genus Post-Synthesis</th><th scope="col">Innovus Post-Route</th></tr></thead><tbody><tr><th scope="row">Design</th><td>Mapped Verilog, top, hierarchy</td><td>PG-connected Verilog, revision cuối</td></tr><tr><th scope="row">Intent và library</th><td>Original/Generated UPF, thứ tự đọc, Liberty</td><td>UPF đúng stage; cell, macro và PG models</td></tr><tr><th scope="row">Setup</th><td>Release, Verify mode, dofile, rule/waiver</td><td>Giữ phạm vi so sánh và ghi khác biệt</td></tr><tr><th scope="row">Coverage</th><td>Resolved design, crossings, states, rules</td><td>Kiểm thêm PG pin explicit và warning</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Đưa bảng input ngắn theo checkpoint; đường dẫn dài và dofile đầy đủ đặt ở backup.</li><li>Hiển thị ba kiểm tra đầu tiên của log: đúng top, đúng model/PG pin, crossing và rule có coverage.</li><li>Nếu flow chạy Verify một design và equivalence Golden/Revised ở các bước khác nhau, ghi tên phép kiểm ở mỗi run.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Setup và coverage là điều kiện để đọc kết quả. Cùng số violation có thể đến từ phạm vi chạy khác nhau.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Input manifest, read log và cấu hình rule/waiver. Không suy ra coverage chỉ từ việc process thoát thành công.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-12" class="slide" aria-labelledby="title-12">
+</article><article id="slide-13" class="slide" aria-labelledby="title-13">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 12">12</span>
-<div><h2 id="title-12">Case A · Standalone LS: MEM → SOC</h2><p>Có thể chứng minh gì từ kết nối level shifter đã trace?</p></div>
+<span class="slide-num" aria-label="Slide 13">13</span>
+<div><h2 id="title-13">Case A · Standalone LS: MEM → SOC</h2><p>Có thể chứng minh gì từ kết nối level shifter đã trace?</p></div>
 <time>1:45</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 12"><div class="chain"><div class="node blue"><strong>Input port</strong><span>Driver supply cần xác minh</span></div><span class="arr" aria-hidden="true">→</span><div class="node violet"><strong>Standalone LS</strong><span>VDDI → VDD_MEM<br>Y tham chiếu VDD_SOC</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>SOC sink</strong><span>Trace fanout và trạng thái hoạt động</span></div></div><p class="visual-note ">Điểm cần đối chiếu · Liberty đúng master và scenario MEM OFF / SOC ON.</p></div>
+<div class="mock" aria-label="Minh họa slide 13"><div class="chain"><div class="node blue"><strong>Input port</strong><span>Driver supply cần xác minh</span></div><span class="arr" aria-hidden="true">→</span><div class="node violet"><strong>Standalone LS</strong><span>VDDI → VDD_MEM<br>Y tham chiếu VDD_SOC</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>SOC sink</strong><span>Trace fanout và trạng thái hoạt động</span></div></div><p class="visual-note ">Điểm cần đối chiếu · Liberty đúng master và scenario MEM OFF / SOC ON.</p></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Vẽ data path từ input port đến A/Y rồi tới SOC sink. Ghi rail phía input và phía output đã trace.</li><li>Tách vị trí của driver supply ở top khỏi kết nối của chân VDDI. Mở đúng Liberty master của standalone LS.</li><li>Nếu xét MEM OFF / SOC ON, ghi state, hành vi Y, sink active và cơ chế bảo vệ nếu có.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Rail của chân VDDI cho biết nguồn phía input của LS. Nó chưa xác nhận external driver dùng rail nào hay Y sẽ làm gì khi VDDI tắt.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>PG binding, master, related pins trong Liberty, driver supply annotation và fanout của Y. Ghi rõ phần đang chờ dữ liệu.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-13" class="slide" aria-labelledby="title-13">
+</article><article id="slide-14" class="slide" aria-labelledby="title-14">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 13">13</span>
-<div><h2 id="title-13">Case B · Isolation: SOC → PCP</h2><p>Bốn điều kiện nào cần đối chiếu để xác nhận clamp?</p></div>
+<span class="slide-num" aria-label="Slide 14">14</span>
+<div><h2 id="title-14">Case B · Isolation: SOC → PCP</h2><p>Bốn điều kiện nào cần đối chiếu để xác nhận clamp?</p></div>
 <time>1:45</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 13"><div class="chain"><div class="node blue"><strong>SOC source</strong><span>Source rail và driver</span></div><span class="arr" aria-hidden="true">→</span><div class="node amber"><strong>Isolation</strong><span>Strategy · clamp · control · PG</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>PCP sink</strong><span>Sink cần clamp trong state đang xét</span></div></div><div class="overflow"><table><thead><tr><th scope="col">Kiểm tại</th><th scope="col">Bằng chứng</th></tr></thead><tbody><tr><th scope="row">Strategy</th><td>UPF chọn đúng crossing và clamp value</td></tr><tr><th scope="row">Control + Liberty</th><td>Mức tại pin assert đúng, driver và buffer còn nguồn</td></tr><tr><th scope="row">PG connectivity</th><td>Rail cấp clamp hợp lệ trong scenario kiểm tra</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 14"><div class="chain"><div class="node blue"><strong>SOC source</strong><span>Source rail và driver</span></div><span class="arr" aria-hidden="true">→</span><div class="node amber"><strong>Isolation</strong><span>Strategy · clamp · control · PG</span></div><span class="arr" aria-hidden="true">→</span><div class="node green"><strong>PCP sink</strong><span>Sink cần clamp trong state đang xét</span></div></div><div class="overflow"><table><thead><tr><th scope="col">Kiểm tại</th><th scope="col">Bằng chứng</th></tr></thead><tbody><tr><th scope="row">Strategy</th><td>UPF chọn đúng crossing và clamp value</td></tr><tr><th scope="row">Control + Liberty</th><td>Mức tại pin assert đúng, driver và buffer còn nguồn</td></tr><tr><th scope="row">PG connectivity</th><td>Rail cấp clamp hợp lệ trong scenario kiểm tra</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Vẽ hướng SOC → ISO → PCP. Đặt vị trí cell theo Innovus nếu có; nếu dùng sơ đồ hướng logic, ghi là minh họa.</li><li>Đưa bốn nhãn strategy, clamp, control/polarity, rail thực hiện clamp.</li><li>Đối chiếu scenario SOC OFF / PCP ON trong UPF. Nếu sink PCP dùng rail khác primary, dùng chính rail của sink khi xét.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Sự hiện diện của isolation cell mới là một phần bằng chứng. Clamp cần đúng mức, đúng control và đúng nguồn trong cùng state.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Strategy cụ thể, instance/master, net control, PG net và đúng state. Nếu chưa có report, trình bày cách trace.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-14" class="slide" aria-labelledby="title-14">
+</article><article id="slide-15" class="slide" aria-labelledby="title-15">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 14">14</span>
-<div><h2 id="title-14">Experiments: What Can the Flow Catch?</h2><p>Thay đổi nào giúp chứng minh khả năng kiểm tra của flow?</p></div>
+<span class="slide-num" aria-label="Slide 15">15</span>
+<div><h2 id="title-15">Experiments: What Can the Flow Catch?</h2><p>Thay đổi nào giúp chứng minh khả năng kiểm tra của flow?</p></div>
 <time>1:15</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 14"><div class="overflow"><table><thead><tr><th scope="col">Lab</th><th scope="col">Một thay đổi</th><th scope="col">Expected nếu rule áp dụng</th><th scope="col">Actual / Rule ID</th></tr></thead><tbody><tr><th scope="row">Swap LS rails</th><td>Đổi hai PG bindings</td><td>Supply mapping không khớp</td><td>Điền từ run</td></tr><tr><th scope="row">Đảo ISO polarity</th><td>Đổi mức assert ở pin control</td><td>Sai control hoặc clamp</td><td>Điền từ run</td></tr><tr><th scope="row">ISO sai nguồn</th><td>Đổi pin cấp clamp sang rail sẽ tắt</td><td>Clamp không được đảm bảo trong state cần bảo vệ</td><td>Điền từ run</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 15"><div class="overflow"><table><thead><tr><th scope="col">Lab</th><th scope="col">Một thay đổi</th><th scope="col">Expected nếu rule áp dụng</th><th scope="col">Actual / Rule ID</th></tr></thead><tbody><tr><th scope="row">Swap LS rails</th><td>Đổi hai PG bindings</td><td>Supply mapping không khớp</td><td>Điền từ run</td></tr><tr><th scope="row">Đảo ISO polarity</th><td>Đổi mức assert ở pin control</td><td>Sai control hoặc clamp</td><td>Điền từ run</td></tr><tr><th scope="row">ISO sai nguồn</th><td>Đổi pin cấp clamp sang rail sẽ tắt</td><td>Clamp không được đảm bảo trong state cần bảo vệ</td><td>Điền từ run</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Chọn tối đa ba biến thể gần với project. Tạo mỗi biến thể trên bản sao của baseline được review.</li><li>Ghi đúng file đổi và số lượng thay đổi. Giữ các điều kiện run cần so sánh.</li><li>Ghi actual, rule ID và rerun khi có kết quả. Dùng Not run cho lab chưa chạy.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Mỗi lab chỉ thay đổi một yếu tố. Nhờ vậy có thể giải thích kết quả bằng đúng thay đổi và kiểm tra lại khi restore.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Baseline report, diff mutation, report variant và log rerun. Đánh dấu expected khác với actual.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-15" class="slide" aria-labelledby="title-15">
+</article><article id="slide-16" class="slide" aria-labelledby="title-16">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 15">15</span>
-<div><h2 id="title-15">Violation Debug Walkthrough</h2><p>Từ rule ID, trace đến pin và rail gây lỗi bằng cách nào?</p></div>
+<span class="slide-num" aria-label="Slide 16">16</span>
+<div><h2 id="title-16">Violation Debug Walkthrough</h2><p>Từ rule ID, trace đến pin và rail gây lỗi bằng cách nào?</p></div>
 <time>1:55</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 15"><div class="overflow"><table><thead><tr><th scope="col">Bước</th><th scope="col">Ví dụ minh họa ISO sai rail</th><th scope="col">Trích đoạn đặt lên slide</th></tr></thead><tbody><tr><th scope="row">1. Khoanh đối tượng</th><td>SOC → PCP, SOC OFF / PCP ON</td><td>Rule ID thật hoặc nhãn “Minh họa”</td></tr><tr><th scope="row">2. Lấy expected</th><td>Nguồn clamp VDD_PCP, giá trị clamp 0</td><td>Strategy và state trong UPF</td></tr><tr><th scope="row">3. Lấy model và actual</th><td>Y tham chiếu VDD, instance nối VDD_SOC</td><td>Liberty + .VDD(VDD_SOC)</td></tr><tr><th scope="row">4. Fix / rerun</th><td>Sửa binding theo intent, kiểm cùng crossing</td><td>Diff trước/sau và report rerun</td></tr></tbody></table></div></div>
+<div class="mock" aria-label="Minh họa slide 16"><div class="overflow"><table><thead><tr><th scope="col">Bước</th><th scope="col">Ví dụ minh họa ISO sai rail</th><th scope="col">Trích đoạn đặt lên slide</th></tr></thead><tbody><tr><th scope="row">1. Khoanh đối tượng</th><td>SOC → PCP, SOC OFF / PCP ON</td><td>Rule ID thật hoặc nhãn “Minh họa”</td></tr><tr><th scope="row">2. Lấy expected</th><td>Nguồn clamp VDD_PCP, giá trị clamp 0</td><td>Strategy và state trong UPF</td></tr><tr><th scope="row">3. Lấy model và actual</th><td>Y tham chiếu VDD, instance nối VDD_SOC</td><td>Liberty + .VDD(VDD_SOC)</td></tr><tr><th scope="row">4. Fix / rerun</th><td>Sửa binding theo intent, kiểm cùng crossing</td><td>Diff trước/sau và report rerun</td></tr></tbody></table></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Dành slide này cho một lỗi duy nhất. Làm nổi pin và net mà report đang nói tới.</li><li>Đặt UPF, Liberty, PG netlist và report cạnh nhau theo thứ tự debug.</li><li>Nếu có run thật, trích một dòng report và kết quả rerun. Nếu chưa, ghi “Minh họa” trên hình và dùng rule ID trống.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Đi từ rule ID đến crossing, state, instance và pin. Khi sửa, quay lại đúng cùng scenario để xác minh kết quả.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Rule ID/severity, instance/pin/net, state, root cause, fix và rerun. Chỉ kết luận công cụ bắt được lỗi nếu có kết quả.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-16" class="slide" aria-labelledby="title-16">
+</article><article id="slide-17" class="slide" aria-labelledby="title-17">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 16">16</span>
-<div><h2 id="title-16">Results &amp; Validation Status</h2><p>Kết quả nào đã được chứng minh, phần nào còn thiếu coverage?</p></div>
+<span class="slide-num" aria-label="Slide 17">17</span>
+<div><h2 id="title-17">Results &amp; Validation Status</h2><p>Kết quả nào đã được chứng minh, phần nào còn thiếu coverage?</p></div>
 <time>1:30</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 16"><div class="overflow"><table><thead><tr><th scope="col">Hạng mục</th><th scope="col">Post-Synthesis</th><th scope="col">Post-Route</th></tr></thead><tbody><tr><th scope="row">Read/setup</th><td>Điền revision và trạng thái</td><td>Điền revision và trạng thái</td></tr><tr><th scope="row">Crossing + state coverage</th><td>Điền từ report</td><td>Điền từ report</td></tr><tr><th scope="row">Enabled / evaluated rules</th><td>Điền từ report</td><td>Điền từ report</td></tr><tr><th scope="row">Violations / waivers</th><td>Điền từ report</td><td>Điền từ report</td></tr><tr><th scope="row">Evidence cho Case A / B</th><td>Instance, intent, Liberty</td><td>PG binding, rule/state, rerun nếu có</td></tr></tbody></table></div><p class="visual-note amber">Not run = chưa chạy. Not evaluated = đã có run nhưng check hoặc scenario chưa được đánh giá.</p></div>
+<div class="mock" aria-label="Minh họa slide 17"><div class="overflow"><table><thead><tr><th scope="col">Hạng mục</th><th scope="col">Post-Synthesis</th><th scope="col">Post-Route</th></tr></thead><tbody><tr><th scope="row">Read/setup</th><td>Điền revision và trạng thái</td><td>Điền revision và trạng thái</td></tr><tr><th scope="row">Crossing + state coverage</th><td>Điền từ report</td><td>Điền từ report</td></tr><tr><th scope="row">Enabled / evaluated rules</th><td>Điền từ report</td><td>Điền từ report</td></tr><tr><th scope="row">Violations / waivers</th><td>Điền từ report</td><td>Điền từ report</td></tr><tr><th scope="row">Evidence cho Case A / B</th><td>Instance, intent, Liberty</td><td>PG binding, rule/state, rerun nếu có</td></tr></tbody></table></div><p class="visual-note amber">Not run = chưa chạy. Not evaluated = đã có run nhưng check hoặc scenario chưa được đánh giá.</p></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Đặt hai checkpoint cạnh nhau và chỉ so các cột có cùng ý nghĩa.</li><li>Thêm một dòng cho coverage khác biệt, unresolved model hoặc waiver có ảnh hưởng đến kết luận.</li><li>Nếu chưa có dữ liệu thật, dùng đúng tiêu đề Validation Status và giữ các ô chờ kết quả.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Kết luận phải nói rõ design/revision, state, rule và crossing nào đã được đánh giá. Số violation cần đi cùng coverage.</p>
 <h3>Bằng chứng cần chuẩn bị</h3><p>Hai bộ report, manifest và danh sách rule/waiver. Không điền số liệu minh họa vào cột actual.</p></div>
 </div>
 <a class="back" href="#toc">Về mục lục</a>
-</article><article id="slide-17" class="slide" aria-labelledby="title-17">
+</article><article id="slide-18" class="slide" aria-labelledby="title-18">
 <header class="slide-head">
-<span class="slide-num" aria-label="Slide 17">17</span>
-<div><h2 id="title-17">Proposed LPC Flow &amp; Takeaways</h2><p>Sau bài nói, team có thể áp dụng ngay những bước nào?</p></div>
+<span class="slide-num" aria-label="Slide 18">18</span>
+<div><h2 id="title-18">Proposed LPC Flow &amp; Takeaways</h2><p>Sau bài nói, team có thể áp dụng ngay những bước nào?</p></div>
 <time>1:05</time>
 </header>
-<div class="mock" aria-label="Minh họa slide 17"><div class="nodes"><div class="node blue"><strong>1 · Post-Synthesis</strong><span>Chốt baseline, intent và các cell đã map</span></div><div class="node green"><strong>2 · Post-Route</strong><span>Kiểm PG, state và coverage trên revision cuối</span></div><div class="node violet"><strong>3 · Sau ECO</strong><span>Rerun các check bị ảnh hưởng, lưu diff và evidence</span></div></div></div>
+<div class="mock" aria-label="Minh họa slide 18"><div class="nodes"><div class="node blue"><strong>1 · Post-Synthesis</strong><span>Chốt baseline, intent và các cell đã map</span></div><div class="node green"><strong>2 · Post-Route</strong><span>Kiểm PG, state và coverage trên revision cuối</span></div><div class="node violet"><strong>3 · Sau ECO</strong><span>Rerun các check bị ảnh hưởng, lưu diff và evidence</span></div></div></div>
 <div class="instruction">
 <div><h3>Cách dựng slide</h3><ol><li>Kết bằng hai checkpoint chính, input/output phải lưu và điều kiện rerun sau ECO.</li><li>Nêu một việc đã trace được và một việc còn cần xác minh để chuẩn bị run tiếp theo.</li><li>Để phụ lục cho câu hỏi sâu về UPF commands, Liberty, dofile và lab.</li></ol></div>
 <div><h3>Lời dẫn gợi ý</h3><p class="speaker">Điểm bàn giao quan trọng là một flow có thể tái lập: đúng input, đúng scenario, đúng rule và đủ evidence để debug.</p>
@@ -515,7 +600,7 @@ pre{background:#ebf3f7;padding:10px;border-radius:8px;overflow:auto;line-height:
 <ul>
 <li><strong>Tra cứu kỹ thuật.</strong> 12 lệnh UPF 3.0, trích đoạn Liberty EN/Y, bảng power state, chiến lược supply mapping và dofile theo release.</li>
 <li><strong>Thực nghiệm.</strong> Giữ bộ 15 lab trong phần backup. Đưa ba lab ưu tiên vào bài chính và dùng một case có đủ evidence để trình bày debug.</li>
-<li><strong>Hình cần chuẩn bị.</strong> Slide 07 dùng sơ đồ SOC/PCP. Slide 08 dùng sơ đồ LS có đánh số. Slide 10 dùng ba cột UPF / Liberty / PG Verilog. Slide 15 dùng một đoạn report hoặc một case ghi rõ “Minh họa”.</li>
+<li><strong>Hình cần chuẩn bị.</strong> Slide 08 dùng sơ đồ SOC/PCP. Slide 09 dùng sơ đồ LS có đánh số. Slide 11 dùng ba cột UPF / Liberty / PG Verilog. Slide 16 dùng một đoạn report hoặc một case ghi rõ “Minh họa”.</li>
 <li><strong>Trước buổi nói.</strong> Kiểm hướng isolation SOC → PCP; xác nhận rail LS từ netlist; thay ô expected/actual bằng dữ liệu thật nếu đã có; kiểm rule, state và checkpoint trước khi nói PASS.</li>
 </ul>
 <p><strong>Tài liệu nền.</strong> PDF nghiên cứu <code>Low_Power_Verification_Conformal_UPF30_Project.pdf</code>, sơ đồ <code>LPC_UPF30_Project.html</code>, ví dụ <a href="https://namvo0101.github.io/Learning_center/Level_Shifter_UPF30_Tu_Lenh_Den_Mach.html">Level Shifter từ UPF 3.0 đến mạch</a> và trang <code>Conformal_CLP_Doi_Chieu_UPF_PG.html</code>.</p>
