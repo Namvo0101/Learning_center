@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level shifter từ UPF 3.0 đến mạch đã implement</title>
+<style>
+:root{color-scheme:light;--navy:#122d47;--text:#18334a;--muted:#465e74;--line:#d4e0e9;--bg:#edf3f8;--low:#634880;--high:#166350;--signal:#1e5279;font:16px/1.57 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg)}
+main{width:min(1190px,calc(100% - 32px));margin:25px auto 48px}
+header,section{background:#fff;border:1px solid var(--line);border-radius:15px;padding:clamp(16px,3vw,30px);margin-bottom:16px}
+header{background:var(--navy);color:#fff;border-color:var(--navy)}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(30px,5vw,52px);line-height:1.095;letter-spacing:-.045em}h2{font-size:clamp(23px,3.5vw,31px);letter-spacing:-.022em}h3{font-size:19px}p:last-child{margin-bottom:0}header p{color:#d4e6f3}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav a,.print{padding:5px 10px;border-radius:8px;border:1px solid #8aa2b6;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}nav a:hover,.print:hover{background:#2a4d68}
+a{color:#205d87}code,pre{font-family:ui-monospace,Consolas,monospace}code{font-size:.9em;color:#173f65}p code,td code{overflow-wrap:anywhere}
+pre{background:#edf4fa;border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow:auto;font-size:.88rem;line-height:1.56;margin:10px 0 13px}pre code{font-size:inherit}
+.scroll{overflow:auto}.diagram svg{width:100%;height:auto;min-width:670px;display:block}
+.diagram svg a:hover circle,.diagram svg a:focus circle{fill:#965d23}
+figure{margin:12px 0 4px}.small,figcaption{font-size:.92rem;color:var(--muted)}figcaption{margin-top:8px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:11px;padding:13px 15px;min-width:0}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--navy);color:#fff}tbody tr:nth-child(even){background:#f2f7fb}td:first-child{white-space:nowrap}
+.num{display:inline-grid;place-items:center;border-radius:50%;width:28px;height:28px;background:#184467;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+.call{border-left:4px solid #417496;padding:10px 13px;background:#edf5fa;border-radius:5px;margin:13px 0 0}
+.control{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:12px 0}
+.control button,.copy{padding:5px 12px;border:1px solid #9cb8ce;border-radius:8px;color:#184467;background:#f2f7fb;font:inherit;cursor:pointer}
+.control button[aria-pressed="true"]{background:#184467;color:#fff;border-color:#184467}
+:focus-visible{outline:3px solid #a76225;outline-offset:2px}
+#signal-value{font-weight:700}
+ul,ol{padding-left:23px}li+li{margin-top:7px}
+.code-step{scroll-margin-top:14px}.code-step:target{outline:2px solid #a56b34;outline-offset:8px;border-radius:3px}
+@media(max-width:720px){main{width:calc(100% - 18px);margin-top:9px}.pair{grid-template-columns:1fr}th,td{padding:8px}}
+@media print{@page{size:A4 landscape;margin:11mm}body{background:#fff}main{width:100%;margin:0}header,section{border-radius:0;padding:7mm}header{color:var(--text);background:#fff}header p{color:var(--muted)}nav,.control button{display:none}.scroll{overflow:visible}.diagram svg{min-width:0}.card,figure,tr,pre{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>Level shifter từ UPF 3.0 đến mạch</h1>
+<p>Ví dụ độc lập · Một crossing dữ liệu từ 0,8 V sang 1,2 V · Theo dõi từ RTL, supply và strategy tới cell đã được map</p>
+<nav aria-label="Các phần">
+<a href="#overview">Sơ đồ tổng thể</a><a href="#rtl">RTL</a><a href="#upf">UPF 3.0</a><a href="#mapped">Liberty và PG netlist</a><a href="#project">Áp dụng vào project</a><button type="button" class="print" onclick="window.print()">In / lưu PDF</button>
+</nav>
+</header>
+
+<section id="overview">
+<h2>Một crossing, từ hai rail đến một cell</h2>
+<p>Ban đầu, RTL nối trực tiếp <code>u_src/dout</code> đến <code>u_dst/din</code>. UPF đặt driver trong <code>PD_SRC</code> dùng nguồn 0,8 V và receiver trong <code>PD_DST</code> dùng nguồn 1,2 V. Strategy chọn crossing này. Bước implementation dùng mapping và cell library để tạo phần tử chuyển mức trên đường data.</p>
+<div class="control" aria-label="Thử tín hiệu">
+<strong>Data vào A</strong><button type="button" data-signal="0" aria-pressed="false">0</button><button type="button" data-signal="1" aria-pressed="true">1</button><span id="signal-value" aria-live="polite">A = 1 ở miền 0,8 V → Y = 1 ở miền 1,2 V</span>
+</div>
+<figure>
+<div class="scroll diagram">
+<svg id="schematic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 525" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Sơ đồ level shifter từ UPF 3.0</title>
+<desc id="diagram-desc">VDDL của level shifter nối VDD_L. VDDH nối VDD_H. VSS nối ground chung. Data đi từ Q của u_src qua A và Y đến D của u_dst. Tám số trỏ tới lệnh UPF tương ứng.</desc>
+<defs>
+<marker id="arrow-signal" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1e5279"/></marker>
+</defs>
+<g font-family="system-ui,sans-serif" fill="#18334a">
+<rect x="1" y="1" width="1138" height="523" rx="15" fill="#f4f8fc" stroke="#cddce8"/>
+<rect x="19" y="22" width="349" height="111" rx="11" fill="#f0ebf9" stroke="#c5b4de"/>
+<rect x="395" y="22" width="350" height="111" rx="11" fill="#eaf0f5" stroke="#bacdd9"/>
+<rect x="772" y="22" width="349" height="111" rx="11" fill="#e7f5ee" stroke="#a9cdbd"/>
+<g font-size="20" font-weight="750"><text x="40" y="57">VDD_L</text><text x="415" y="57">VSS</text><text x="790" y="57">VDD_H</text></g>
+<g font-size="15"><text x="40" y="84">Port VDD_L → net VDD_L</text><text x="415" y="84">Port VSS → net VSS</text><text x="790" y="84">Port VDD_H → net VDD_H</text>
+<text x="40" y="110">SS_SRC.power · ON = 0,8 V</text><text x="415" y="110">SS_SRC.ground và SS_DST.ground</text><text x="790" y="110">SS_DST.power · ON = 1,2 V</text></g>
+<g fill="#184467" stroke="#fff" stroke-width="1.5">
+<a href="#step1" aria-label="Lệnh 1 create_supply_net"><circle cx="264" cy="53" r="14"/><text x="264" y="58" text-anchor="middle" fill="#fff" stroke="none" font-size="12">01</text></a>
+<a href="#step2" aria-label="Lệnh 2 create_supply_port"><circle cx="302" cy="53" r="14"/><text x="302" y="58" text-anchor="middle" fill="#fff" stroke="none" font-size="12">02</text></a>
+<a href="#step3" aria-label="Lệnh 3 connect_supply_net"><circle cx="340" cy="53" r="14"/><text x="340" y="58" text-anchor="middle" fill="#fff" stroke="none" font-size="12">03</text></a>
+<a href="#step4" aria-label="Lệnh 4 create_supply_set"><circle cx="716" cy="106" r="14"/><text x="716" y="111" text-anchor="middle" fill="#fff" stroke="none" font-size="12">04</text></a>
+<a href="#step6" aria-label="Lệnh 6 add_power_state"><circle cx="1091" cy="106" r="14"/><text x="1091" y="111" text-anchor="middle" fill="#fff" stroke="none" font-size="12">06</text></a>
+</g>
+<rect x="20" y="175" width="1100" height="275" rx="11" fill="#ecf7f2" stroke="#98bfad" stroke-width="2"/>
+<text x="66" y="202" font-weight="750" font-size="18" fill="#166350">PD_DST · top scope, ngoài nhánh u_src</text>
+<rect x="38" y="225" width="288" height="201" rx="10" fill="#f0ebf9" stroke="#ae98c7" stroke-width="2"/>
+<text x="55" y="258" font-size="18" font-weight="750" fill="#634880">PD_SRC · u_src</text>
+<text x="55" y="282" font-size="15">Primary → SS_SRC</text>
+<rect x="68" y="300" width="225" height="77" rx="9" fill="#fff" stroke="#ae98c7"/>
+<text x="89" y="331" font-size="20" font-weight="750">Flop phát</text><text id="diagram-a" x="89" y="355" font-size="16">Q = 1 · miền 0,8 V</text>
+<rect x="433" y="243" width="283" height="153" rx="11" fill="#fff" stroke="#7d9fbb" stroke-width="2"/>
+<text x="574" y="301" text-anchor="middle" font-size="24" font-weight="750">LS_LH_X1</text>
+<text x="574" y="325" text-anchor="middle" font-size="15">Chuyển mức không đảo</text>
+<text x="450" y="355" font-size="16" font-weight="750">A</text><text x="703" y="355" font-size="16" font-weight="750" text-anchor="end">Y</text>
+<text x="474" y="267" font-size="16" font-weight="750" fill="#634880">VDDL</text>
+<text x="636" y="267" font-size="16" font-weight="750" fill="#166350">VDDH</text>
+<text x="574" y="384" text-anchor="middle" font-size="15" font-weight="750">VSS</text>
+<rect x="839" y="278" width="247" height="104" rx="10" fill="#fff" stroke="#91beaa"/>
+<text x="858" y="310" font-size="20" font-weight="750">Flop nhận · u_dst</text>
+<text id="diagram-y" x="858" y="339" font-size="16">D = 1 · miền 1,2 V</text>
+<text x="858" y="363" font-size="15">Primary → SS_DST</text>
+<g fill="none" stroke-width="3.2" stroke-linejoin="round">
+<path d="M194 133V152H495V243" stroke="#725398"/>
+<path d="M946 133V152H658V243" stroke="#218269"/>
+<path d="M574 396V418M562 418H586M567 424H581M571 430H577" stroke="#546e83" stroke-width="2"/>
+<path d="M293 347H427" stroke="#1e5279" marker-end="url(#arrow-signal)"/>
+<path d="M717 347H833" stroke="#1e5279" marker-end="url(#arrow-signal)"/>
+</g>
+<g text-anchor="middle" fill="#fff" font-size="12" font-weight="750">
+<a href="#step5" aria-label="Lệnh 5 create_power_domain"><circle cx="45" cy="195" r="14" fill="#184467"/><text x="45" y="200" fill="#fff">05</text></a>
+<a href="#step7" aria-label="Lệnh 7 set_level_shifter"><circle cx="368" cy="347" r="14" fill="#184467"/><text x="368" y="352" fill="#fff">07</text></a>
+<a href="#step8" aria-label="Lệnh 8 use_interface_cell"><circle cx="694" cy="300" r="14" fill="#184467"/><text x="694" y="305" fill="#fff">08</text></a>
+</g>
+<text x="594" y="425" font-size="14" fill="#455f74">Net VSS chung</text>
+<text x="26" y="479" font-size="15" font-weight="700">Đọc từ trên xuống</text>
+<text x="26" y="503" font-size="15">Port và net → supply set → domain và state → crossing → master → kết nối chân của instance.</text>
+</g>
+</svg>
+</div>
+<figcaption>Bấm số để mở lệnh tương ứng. Hai nguồn đều ON khi thử truyền data. Khung hình thể hiện hierarchy và membership logic. Nhánh u_src thuộc PD_SRC. Placement thực tế lấy từ Innovus.</figcaption>
+</figure>
+</section>
+
+<section id="rtl">
+<h2>RTL trước khi map</h2>
+<p>RTL có một wire <code>link_l</code> giữa hai block con. Cặp clock tách riêng để sơ đồ chỉ tập trung vào crossing data. Ví dụ dùng hierarchy <code>u_src</code> và <code>u_dst</code>, vì vậy giữ hoặc resolve đúng các instance này khi đọc UPF.</p>
+<pre><code>module tx(input clk_l, input d, output reg dout);
+  always @(posedge clk_l) dout &lt;= d;
+endmodule
+
+module rx(input clk_h, input din, output reg q);
+  always @(posedge clk_h) q &lt;= din;
+endmodule
+
+module top(input clk_l, clk_h, d, output q);
+  wire link_l;
+  tx u_src (.clk_l(clk_l), .d(d), .dout(link_l));
+  rx u_dst (.clk_h(clk_h), .din(link_l), .q(q));
+endmodule</code></pre>
+<p class="small">Hai clock độc lập chỉ giúp phân biệt phía phát và phía nhận trong ví dụ. Đồng bộ CDC, constraints và các boundary port khác cần xử lý theo hệ thống thực tế.</p>
+</section>
+
+<section id="upf">
+<h2>UPF 3.0 và vai trò của từng lệnh</h2>
+<p>Các block code dưới đây theo thứ tự của cùng một ví dụ. Đọc ở scope <code>top</code>. Đổi <code>LS_LH_X1</code> thành master thật đã được xác nhận trong Liberty, rồi kiểm cách Cadence release của bạn hỗ trợ và map strategy.</p>
+
+<div class="code-step" id="step1"><h3><span class="num">01</span> <code>create_supply_net</code> tạo các net nguồn</h3>
+<pre><code>upf_version 3.0
+
+create_supply_net VDD_L
+create_supply_net VDD_H
+create_supply_net VSS</code></pre>
+<p><code>VDD_L</code> và <code>VDD_H</code> là hai rail dương. <code>VSS</code> là ground chung; giá trị điện áp được mô tả ở bước 06.</p></div>
+
+<div class="code-step" id="step2"><h3><span class="num">02</span> <code>create_supply_port</code> tạo cổng nguồn tại scope top</h3>
+<pre><code>create_supply_port VDD_L
+create_supply_port VDD_H
+create_supply_port VSS</code></pre></div>
+
+<div class="code-step" id="step3"><h3><span class="num">03</span> <code>connect_supply_net</code> nối từng port với supply net</h3>
+<pre><code>connect_supply_net VDD_L -ports VDD_L
+connect_supply_net VDD_H -ports VDD_H
+connect_supply_net VSS   -ports VSS</code></pre>
+<p>Mỗi dòng có <strong>tên net bên trái</strong> và <strong>tên port sau <code>-ports</code></strong>. Đây là kết nối nguồn tại boundary. Binding của <code>VDDL</code> và <code>VDDH</code> trên cell được xác nhận ở netlist đã map.</p></div>
+
+<div class="code-step" id="step4"><h3><span class="num">04</span> <code>create_supply_set</code> gán vai trò power và ground</h3>
+<pre><code>create_supply_set SS_SRC \
+  -function {power VDD_L} -function {ground VSS}
+create_supply_set SS_DST \
+  -function {power VDD_H} -function {ground VSS}</code></pre>
+<p>Từ đây, <code>SS_SRC.power</code> chỉ rail <code>VDD_L</code> và <code>SS_DST.power</code> chỉ rail <code>VDD_H</code>.</p></div>
+
+<div class="code-step" id="step5"><h3><span class="num">05</span> <code>create_power_domain</code> gắn instance với miền nguồn</h3>
+<pre><code>create_power_domain PD_DST -elements {.} \
+  -supply {primary SS_DST}
+create_power_domain PD_SRC -elements {u_src} \
+  -supply {primary SS_SRC}</code></pre>
+<p><code>PD_DST</code> gồm top scope và logic phía nhận <code>u_dst</code>. <code>u_src</code> được chỉ định riêng cho <code>PD_SRC</code>. Vì vậy đường <code>u_src/dout → u_dst/din</code> đi từ supply set <code>SS_SRC</code> sang <code>SS_DST</code>.</p></div>
+
+<div class="code-step" id="step6"><h3><span class="num">06</span> <code>add_power_state</code> mô tả điện áp của state ON</h3>
+<pre><code>add_power_state -supply SS_SRC \
+  -state {ON -supply_expr {(power == {FULL_ON 0.8}) &amp;&amp; \
+                         (ground == {FULL_ON 0.0})} -simstate NORMAL}
+add_power_state -supply SS_DST \
+  -state {ON -supply_expr {(power == {FULL_ON 1.2}) &amp;&amp; \
+                         (ground == {FULL_ON 0.0})} -simstate NORMAL}</code></pre>
+<p>State này mô tả trường hợp nguồn đang hoạt động. Cặp 0,8 V và 1,2 V làm rõ hướng chuyển mức từ thấp lên cao. Khi khảo sát DVFS hoặc shutdown, cần bổ sung các state tương ứng và đánh giá riêng những crossing có thể mất hiệu lực.</p></div>
+
+<div class="code-step" id="step7"><h3><span class="num">07</span> <code>set_level_shifter</code> chọn crossing và hai supply phía cell</h3>
+<pre><code>set_level_shifter LS_SRC_TO_DST -domain PD_SRC \
+  -applies_to outputs -source PD_SRC -sink PD_DST \
+  -rule low_to_high -location parent \
+  -input_supply SS_SRC -output_supply SS_DST</code></pre>
+<p>Strategy mang tên <code>LS_SRC_TO_DST</code> chọn output từ domain nguồn đi sang domain đích, theo hướng <code>low_to_high</code>. Với topology này, <code>-location parent</code> đặt yêu cầu ở phạm vi domain cha. <code>-input_supply</code> và <code>-output_supply</code> định danh nguồn cho hai phía. Lệnh khai báo <strong>yêu cầu chèn và cấp nguồn</strong> cho crossing.</p></div>
+
+<div class="code-step" id="step8"><h3><span class="num">08</span> <code>use_interface_cell</code> liên kết strategy với master library</h3>
+<pre><code>use_interface_cell MAP_SRC_TO_DST \
+  -domain PD_SRC -strategy {LS_SRC_TO_DST} \
+  -lib_cells {LS_LH_X1} \
+  -port_map {{VDDL input_supply.power} \
+             {VDDH output_supply.power} \
+             {VSS  output_supply.ground}}</code></pre>
+<p><code>LS_LH_X1</code> là master minh họa. Khi bước implementation áp dụng strategy và chọn được cell hợp lệ từ library, instance được tạo hoặc hiện thực trong design. <code>-port_map</code> khai báo nối PG pin của master theo supply function của strategy. UPF resolve <code>input_supply.power</code> thành <code>VDD_L</code>, <code>output_supply.power</code> thành <code>VDD_H</code> và <code>output_supply.ground</code> thành <code>VSS</code>. A và Y nối vào đường data đã chọn bởi strategy. IEEE 1801 dành <code>-port_map</code> cho các chân ngoài data input/output. Tên instance và stage xuất hiện cần xác nhận từ kết quả tool.</p></div>
+</section>
+
+<section id="mapped">
+<h2>Liberty và PG netlist gặp nhau ở đâu?</h2>
+<p>Trong ví dụ này, phần tử không đảo có chân data <code>A</code> và <code>Y</code>, hai rail <code>VDDL</code>, <code>VDDH</code>, và ground <code>VSS</code>. Model và netlist dưới đây là trích đoạn minh họa. Liberty production phải mô tả đầy đủ chức năng, timing, thuộc tính low-power và các điều kiện hoạt động cần thiết.</p>
+<div class="pair">
+<div class="card"><h3>Liberty của master · ý nghĩa của chân</h3>
+<pre><code>/* Trích đoạn trong cell (LS_LH_X1) */
+is_level_shifter : true;
+level_shifter_type : LH;
+
+pin (A) {
+  direction : input;
+  related_power_pin : VDDL;
+  related_ground_pin : VSS;
+}
+pin (Y) {
+  direction : output;
+  function : "A";
+  related_power_pin : VDDH;
+  related_ground_pin : VSS;
+}</code></pre>
+<p class="small">Các <code>pg_pin</code> và phần characterization của master được lược trong trích đoạn. Tên pin thật do library của project quyết định.</p></div>
+<div class="card"><h3>PG Verilog · binding của instance</h3>
+<pre><code>// Trích đoạn sau mapping, tên minh họa
+wire link_l, link_h;
+
+tx u_src (.clk_l(clk_l), .d(d), .dout(link_l));
+
+LS_LH_X1 u_ls (
+  .A(link_l),
+  .Y(link_h),
+  .VDDL(VDD_L),
+  .VDDH(VDD_H),
+  .VSS(VSS)
+);
+
+rx u_dst (.clk_h(clk_h), .din(link_h), .q(q));</code></pre>
+<p class="small">Các chân PG khác của design được lược để làm nổi bật <code>u_ls</code>. Sau khi chèn LS, đường data gồm hai net ở hai phía cell.</p></div>
+</div>
+<div class="scroll" style="margin-top:14px">
+<table>
+<thead><tr><th scope="col">Chân</th><th scope="col">Yêu cầu từ UPF</th><th scope="col">Ý nghĩa trong Liberty</th><th scope="col">Kết nối PG netlist</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>A</code></th><td>Driver của crossing trong <code>PD_SRC</code>.</td><td>Data input tham chiếu <code>VDDL</code>.</td><td><code>.A(link_l)</code> từ <code>u_src/dout</code>.</td></tr>
+<tr><th scope="row"><code>Y</code></th><td>Sink của crossing trong <code>PD_DST</code>.</td><td>Data output tham chiếu <code>VDDH</code>, function <code>A</code>.</td><td><code>.Y(link_h)</code> đi tới <code>u_dst/din</code>.</td></tr>
+<tr><th scope="row"><code>VDDL</code></th><td><code>-input_supply SS_SRC</code>, power rail là <code>VDD_L</code>.</td><td>PG pin liên quan phía input.</td><td><code>.VDDL(VDD_L)</code>.</td></tr>
+<tr><th scope="row"><code>VDDH</code></th><td><code>-output_supply SS_DST</code>, power rail là <code>VDD_H</code>.</td><td>PG pin liên quan phía output.</td><td><code>.VDDH(VDD_H)</code>.</td></tr>
+<tr><th scope="row"><code>VSS</code></th><td>Ground của hai supply set là <code>VSS</code>.</td><td>Ground liên quan đến <code>A</code> và <code>Y</code>.</td><td><code>.VSS(VSS)</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="call">Khi cả hai rail hợp lệ, <code>A = 1</code> ở miền 0,8 V cho <code>Y = 1</code> ở miền 1,2 V. <code>A = 0</code> cho <code>Y = 0</code>. Cell giữ logic data của ví dụ và đổi mức điện áp tham chiếu phía output. Power routing vẫn cần hiện thực các kết nối rail trên layout.</p>
+</section>
+
+<section id="project">
+<h2>Trace trong Genus, Innovus và Conformal</h2>
+<div class="scroll">
+<table><thead><tr><th scope="col">Checkpoint</th><th scope="col">Việc kiểm tra</th></tr></thead><tbody>
+<tr><th scope="row">Genus Post-Synthesis</th><td>Mở mapped Verilog và generated UPF. Trace <code>u_src/dout → A → Y → u_dst/din</code>, lấy master thật và tìm strategy hoặc mapping đã áp dụng. Dùng log/netlist để xác định khi nào cell xuất hiện.</td></tr>
+<tr><th scope="row">Innovus Post-Route</th><td>Đối chiếu cùng crossing. Xác nhận supply pin binding của master thật trong PG netlist và database. Nếu hai rail bị swap, truy từ <code>related_power_pin</code> tới pin được nối sai.</td></tr>
+<tr><th scope="row">Conformal Low Power</th><td>UPF cung cấp strategy, supply và state. Liberty cung cấp vai trò pin, model và phạm vi hoạt động. PG Verilog cung cấp binding thực tế. Kiểm report để biết crossing, state và rule nào thực sự đã được đánh giá.</td></tr>
+</tbody></table>
+</div>
+<div class="pair" style="margin-top:14px">
+<div class="card"><h3>Map vào <code>VDD_MEM → VDD_SOC</code></h3><p>Nhánh thực tế bạn đã trace là <code>input port → A</code>, <code>VDDI → VDD_MEM</code> và output <code>Y</code> tham chiếu nguồn <code>VDD_SOC</code>. Tên <code>PD_SRC</code>/<code>PD_DST</code> và điện áp của ví dụ chỉ dùng để học cách chèn LS. Trong project, <code>VDD_MEM_SS</code> được tham chiếu qua <code>VDD_PCP_DOMAIN.vdd_mem_supply</code>. Kiểm thêm nguồn driver của input port và Liberty của đúng master thực tế.</p></div>
+<div class="card"><h3>Khi nào xét chân EN?</h3><p>Ví dụ dùng <strong>standalone LS</strong>. Với enable LS riêng mà bạn đã xem, Liberty có <code>Y = A &amp; EN</code>. <code>EN = 0</code> clamp 0 nếu nguồn, control và bias vẫn hợp lệ. Khi crossing cần isolation, phải đối chiếu strategy và model của cell được chọn trong state OFF/ON liên quan.</p></div>
+</div>
+<p class="small" style="margin-top:13px">Mẫu trên minh họa semantics và một kết nối mong đợi. Việc map thực tế cần RTL, library và flow Cadence tương ứng. Cú pháp UPF 3.0 được đối chiếu với IEEE 1801-2015; ví dụ chưa được chạy qua Genus, Innovus hoặc Conformal.</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">Tài liệu tham khảo</h2>
+<ul>
+<li>Cú pháp strategy và các option source/sink, location, supply. <a href="https://iccircle.com/static/upload/img20240918121950.pdf#page=155">IEEE Std 1801-2015 · set_level_shifter</a></li>
+<li>Chỉ định master và map supply pin cho isolation và level-shifting strategy. <a href="https://iccircle.com/static/upload/img20240918121950.pdf#page=180">IEEE Std 1801-2015 · use_interface_cell</a></li>
+<li>Supply states và giá trị điện áp trong biểu thức state. <a href="https://iccircle.com/static/upload/img20240918121950.pdf#page=87">IEEE Std 1801-2015 · add_power_state</a></li>
+<li>Pin, nguồn tham chiếu và model của low-power cell. <a href="https://media.c3d2.de/mgoblin_media/media_entries/659/Liberty_User_Guides_and_Reference_Manual_Suite_Version_2017.06.pdf#page=435">Liberty User Guide · Advanced Low-Power Modeling</a></li>
+<li>Đánh giá low-power crossing và physical netlist. <a href="https://www.cadence.com/en_US/home/resources/datasheets/encounter-conformal-low-power-ds.html">Cadence Conformal Low Power</a></li>
+</ul>
+</section>
+</main>
+<script>
+const choices = [...document.querySelectorAll('[data-signal]')];
+function updateSignal(value) {
+  document.getElementById('diagram-a').textContent = 'Q = ' + value + ' · miền 0,8 V';
+  document.getElementById('diagram-y').textContent = 'D = ' + value + ' · miền 1,2 V';
+  document.getElementById('signal-value').textContent = 'A = ' + value + ' ở miền 0,8 V → Y = ' + value + ' ở miền 1,2 V';
+  choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.signal === value)));
+}
+choices.forEach(button => button.addEventListener('click', () => updateSignal(button.dataset.signal)));
+</script>
+</body>
+</html>
