@@ -30,6 +30,11 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Normalize build output permissions
+        shell: bash
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" ./_site
+          chmod -R u+rwX ./_site
       - name: Add Home button to published documents only
         shell: bash
         run: |
