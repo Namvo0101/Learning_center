@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Shifter | UPF 3.0</title>
+<style>
+:root{color-scheme:light;font:16px/1.55 system-ui,sans-serif;color:#152b3f;background:#edf3f8}
+*{box-sizing:border-box}
+main{width:min(1060px,calc(100% - 28px));margin:28px auto 42px}
+header,section{background:#fff;border:1px solid #d4e0e9;border-radius:16px;margin-bottom:16px;padding:clamp(16px,4vw,30px)}
+header{background:#132e46;color:#fff}
+h1,h2,p{margin:0 0 10px}
+h1{font-size:clamp(26px,5vw,43px);line-height:1.1;letter-spacing:-.035em}
+header p{color:#d0e2f0;margin:0}
+h2{font-size:21px}
+section p:last-child{margin-bottom:0}
+svg{display:block;width:100%;height:auto}
+.diagram,.table{overflow-x:auto}
+.diagram svg{min-width:640px}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:9px 10px;border-bottom:1px solid #dce5ed;vertical-align:top}
+th{background:#ecf3f9}
+code{font: .9em ui-monospace,monospace;color:#183b62}
+a{color:#145d93}
+pre{overflow:auto;background:#edf3f8;padding:12px;border-radius:8px}
+@media print{main{width:100%;margin:0}section{break-inside:avoid}.diagram svg{min-width:0}*{print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>Enable level shifter with clamp-to-0</h1>
+<p>Project Liberty model · UPF 3.0 · EN = 1 passes data · EN = 0 isolates</p>
+</header>
+<section aria-label="Pin connectivity">
+<div class="diagram">
+<svg viewBox="0 0 980 445" role="img" aria-labelledby="drawing-title drawing-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="drawing-title">Enable level shifter with active-low isolation</title>
+<desc id="drawing-desc">A receives data. EN enables transfer or clamps Y to zero. VDDI supplies the input side. VDD and VSS reference EN and Y. BIASNW and VPW provide bias.</desc>
+<defs>
+<marker id="data-tip" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#194c75"/></marker>
+<marker id="ctrl-tip" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8a4d17"/></marker>
+</defs>
+<g font-family="system-ui,sans-serif" fill="#152b3f" font-size="17">
+<rect x="3" y="3" width="974" height="439" rx="18" fill="#f4f8fc" stroke="#d8e4ee"/>
+<rect x="340" y="119" width="300" height="185" rx="14" fill="#fff" stroke="#6a8ba6" stroke-width="2"/>
+<rect x="25" y="182" width="206" height="86" rx="12" fill="#e9eefc" stroke="#9cadda"/>
+<rect x="752" y="182" width="203" height="86" rx="12" fill="#e3f4ef" stroke="#8ebdb1"/>
+<rect x="25" y="311" width="206" height="86" rx="12" fill="#fff0dc" stroke="#dcb281"/>
+
+<g text-anchor="middle" font-weight="700">
+<text x="128" y="217">Source logic</text>
+<text x="854" y="217">Destination logic</text>
+<text x="128" y="346">Control driver</text>
+<text x="490" y="175" font-size="23">U_ELS</text>
+</g>
+<g text-anchor="middle">
+<text x="128" y="244">Data driver</text>
+<text x="854" y="244">Data receiver</text>
+<text x="128" y="373">Must hold EN = 0</text>
+<text x="490" y="214">EN = 1 passes data</text>
+<text x="490" y="253">EN = 0 clamps Y to 0</text>
+</g>
+
+<g text-anchor="middle" font-weight="700">
+<text x="416" y="37" fill="#5348a0">Input supply</text>
+<text x="566" y="37" fill="#127566">Output supply</text>
+<text x="416" y="61" fill="#5348a0" font-size="15">May turn OFF</text>
+<text x="566" y="61" fill="#127566" font-size="15">ON during clamp</text>
+</g>
+<g fill="none" stroke-width="3">
+<path d="M416 71V119" stroke="#5348a0"/>
+<path d="M566 71V119" stroke="#127566"/>
+<path d="M231 225H336" stroke="#194c75" marker-end="url(#data-tip)"/>
+<path d="M640 225H748" stroke="#194c75" marker-end="url(#data-tip)"/>
+<path d="M231 353H272V280H336" stroke="#8a4d17" marker-end="url(#ctrl-tip)"/>
+<path d="M560 304V352M625 304V352" stroke="#7b5d8d"/>
+<path d="M490 304V365M473 365H507M479 373H501M486 381H494" stroke="#516777"/>
+</g>
+<g font-family="ui-monospace,monospace" font-weight="700">
+<text x="416" y="146" text-anchor="middle" fill="#5348a0">VDDI</text>
+<text x="566" y="146" text-anchor="middle" fill="#127566">VDD</text>
+<text x="354" y="231">A</text>
+<text x="625" y="231" text-anchor="end">Y</text>
+<text x="354" y="287" fill="#8a4d17">EN</text>
+<text x="504" y="294" fill="#516777">VSS</text>
+</g>
+<text x="560" y="375" text-anchor="middle" fill="#67457a" font-size="14">BIASNW</text>
+<text x="625" y="375" text-anchor="middle" fill="#67457a" font-size="14">VPW</text>
+<text x="490" y="412" text-anchor="middle">Ground</text>
+</g>
+</svg>
+</div>
+<p>EN and Y share the VDD/VSS reference and the related bias pins BIASNW and VPW. The schematic uses Liberty pin names. Trace the actual driver and rail connections in the routed netlist.</p>
+</section>
+<section>
+<h2>Pin functions</h2>
+<div class="table"><table><thead><tr><th scope="col">Pin</th><th scope="col">Type</th><th scope="col">Function</th></tr></thead><tbody>
+<tr><td><code>A</code></td><td>Logic input</td><td>Receives the data to be level-shifted.</td></tr>
+<tr><td><code>EN</code></td><td>Control input</td><td>Liberty tags this pin with <code>level_shifter_enable_pin : true</code>. A 1 enables transfer. A 0 clamps Y low. EN references VDD/VSS.</td></tr>
+<tr><td><code>Y</code></td><td>Logic output</td><td>Follows <code>A &amp; EN</code> while valid. Y references VDD/VSS.</td></tr>
+<tr><td><code>VDDI</code></td><td>Power</td><td>Input-side rail. It is required for transfer and may turn off during the modeled clamp.</td></tr>
+<tr><td><code>VDD</code></td><td>Power</td><td>Output-side rail. It must remain valid for EN and Y during the clamp.</td></tr>
+<tr><td><code>VSS</code></td><td>Ground</td><td>Ground reference for EN and Y.</td></tr>
+<tr><td><code>BIASNW</code></td><td>Bias</td><td>Related bias for EN and Y. The output power-down condition includes <code>!BIASNW</code>.</td></tr>
+<tr><td><code>VPW</code></td><td>Bias</td><td>Related bias for EN and Y. The output power-down condition includes <code>VPW</code>.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Operating states</h2>
+<pre><code>function            : "(A &amp; EN)";
+power_down_function : "!VDD + (!VDDI &amp; EN) + VSS + VPW + !BIASNW";</code></pre>
+<div class="table"><table><thead><tr><th scope="col">VDDI</th><th scope="col">VDD</th><th scope="col">EN</th><th scope="col">Y</th></tr></thead><tbody>
+<tr><td>ON</td><td>ON</td><td>1</td><td>Follows A when A is valid</td></tr>
+<tr><td>ON</td><td>ON</td><td>0</td><td>Clamped to 0</td></tr>
+<tr><td>OFF</td><td>ON</td><td>0</td><td>Clamped to 0</td></tr>
+<tr><td>OFF</td><td>ON</td><td>1</td><td>Invalid per the power-down function</td></tr>
+<tr><td>Any</td><td>OFF</td><td>Any</td><td>Invalid per the power-down function</td></tr>
+</tbody></table></div>
+<p>For rows with VDD ON, assume valid EN, ground, and bias. With VDDI OFF and EN = 0, <code>!VDDI &amp; EN</code> evaluates to 0, so Y can hold the clamp.</p>
+<p>Drive EN low before switching VDDI off. Return EN high after the input supply and data are valid.</p>
+</section>
+<section>
+<h2>Trace the connection from UPF to the routed netlist</h2>
+<p><strong>UPF 3.0.</strong> Check <code>set_level_shifter</code> and <code>set_isolation</code> for the crossing, clamp and control. If the isolation request is active-high, trace how its assertion becomes EN = 0 at the cell.</p>
+<p><strong>Post-Synthesis.</strong> Identify the mapped cell and trace the logic that holds EN low in the source-off state.</p>
+<p><strong>Post-Route.</strong> Verify the actual VDDI, VDD, VSS, BIASNW and VPW nets. Check that the driver and any gates or buffers needed to hold EN = 0 have valid supplies while VDDI is off.</p>
+<p><a href="https://media.c3d2.de/mgoblin_media/media_entries/659/Liberty_User_Guides_and_Reference_Manual_Suite_Version_2017.06.pdf#page=435">Liberty User Guide, Advanced Low-Power Modeling</a></p>
+</section>
+</main></body></html>
