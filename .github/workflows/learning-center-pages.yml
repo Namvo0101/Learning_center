@@ -1,0 +1,158 @@
+name: Build and deploy Learning Center
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-center-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Build existing Jekyll index
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Add navigation to published documents only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re
+
+          MARKER = 'nav-lc-toolbar'
+          STYLE = """<style id="nav-lc-style">
+          #nav-lc-toolbar{position:sticky;top:0;z-index:9999;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#102d45;color:#fff;font:600 14px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 2px 8px #102d4526;isolation:isolate;text-align:left}
+          #nav-lc-toolbar .nav-lc-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:44px;padding:7px 10px;border:1px solid #ffffff45;border-radius:8px;background:transparent;color:#fff;text-decoration:none;font:600 14px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;margin:0;cursor:pointer}
+          #nav-lc-toolbar .nav-lc-link:hover{background:#ffffff18}
+          #nav-lc-toolbar .nav-lc-link:focus-visible{outline:2px solid #9ed7e0;outline-offset:2px}
+          #nav-lc-toolbar svg{display:block;flex:none;width:18px;height:18px;max-width:none;min-width:0;border:0;background:transparent;color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;box-shadow:none;margin:0}
+          #nav-lc-toolbar .nav-lc-brand{font:600 13px/1.2 system-ui,-apple-system,sans-serif;text-align:center;color:#d5e5ef;min-width:0;margin:0}
+          #nav-lc-top{display:block;height:0;overflow:hidden;margin:0;padding:0;border:0}
+          html{scroll-padding-top:68px}
+          @media(max-width:400px){#nav-lc-toolbar{gap:7px;padding-block:5px}#nav-lc-toolbar .nav-lc-brand{font-size:11px}#nav-lc-toolbar .nav-lc-link{padding-inline:8px}}
+          @media print{#nav-lc-toolbar,#nav-lc-top{display:none!important}html{scroll-padding-top:0!important}}
+          </style>"""
+          BAR = """<span id="nav-lc-top" aria-hidden="true"></span>
+          <div id="nav-lc-toolbar" role="navigation" aria-label="Learning Center navigation">
+            <a class="nav-lc-link" href="./index.html" aria-label="Home - Nav Learning Center">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>Home
+            </a>
+            <span class="nav-lc-brand">Nav Learning Center</span>
+            <a class="nav-lc-link" href="#nav-lc-top" aria-label="Back to top" title="Back to top">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V8m-6 6 6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Top
+            </a>
+          </div>
+          """
+
+          class Document(HTMLParser):
+              def __init__(self, source):
+                  super().__init__(convert_charrefs=False)
+                  self.offsets = [0]
+                  self.offsets.extend(m.end() for m in re.finditer(r'\n', source))
+                  self.body_end = None
+                  self.head_end = None
+                  self.has_toolbar = False
+                  self.feed(source)
+                  self.close()
+
+              def offset(self):
+                  line, column = self.getpos()
+                  return self.offsets[line - 1] + column
+
+              def handle_starttag(self, tag, attrs):
+                  if dict(attrs).get('id') == MARKER:
+                      self.has_toolbar = True
+                  if tag == 'body' and self.body_end is None:
+                      self.body_end = self.offset() + len(self.get_starttag_text())
+
+              def handle_endtag(self, tag):
+                  if tag == 'head' and self.head_end is None:
+                      self.head_end = self.offset()
+
+          def inject(source):
+              doc = Document(source)
+              if doc.has_toolbar:
+                  return source
+              if doc.body_end is None:
+                  raise ValueError('Expected a complete HTML document with a body tag')
+              if doc.head_end is not None and doc.head_end < doc.body_end:
+                  return (source[:doc.head_end] + STYLE + '\n'
+                          + source[doc.head_end:doc.body_end] + '\n' + BAR
+                          + source[doc.body_end:])
+              return source[:doc.body_end] + '\n' + STYLE + '\n' + BAR + source[doc.body_end:]
+
+          # Sanity checks: preserve scripts, tolerate body attributes, and avoid duplicate bars.
+          sample = '<!doctype html><html><head><script>const x="<body>";</script></head><BODY class="test"><p>Hello</p></BODY></html>'
+          test = inject(sample)
+          assert '<script>const x="<body>";</script>' in test
+          assert '<BODY class="test">\n<span' in test
+          assert inject(test) == test
+          assert test.count('id="nav-lc-toolbar"') == 1
+          assert 'href="./index.html"' in test
+
+          out = Path('_site')
+          home = out / 'index.html'
+          if not home.is_file():
+              raise RuntimeError('Jekyll did not generate index.html')
+          homepage = home.read_bytes()
+          if b'{% assign entries' in homepage:
+              raise RuntimeError('Jekyll did not render the document catalog')
+
+          sources = sorted(p for p in Path('.').iterdir()
+                           if p.is_file() and p.suffix.lower() in ('.html', '.htm')
+                           and p.name.lower() != 'index.html')
+          for source in sources:
+              published = out / source.name
+              if not published.is_file():
+                  raise RuntimeError(f'Missing published document: {source.name}')
+              before = source.read_bytes()
+              try:
+                  original = published.read_bytes().decode('utf-8')
+                  updated = inject(original)
+              except (UnicodeError, ValueError) as exc:
+                  raise RuntimeError(f'{source.name}: {exc}') from exc
+              assert Document(updated).has_toolbar
+              published.write_bytes(updated.encode('utf-8'))
+              assert source.read_bytes() == before
+              print(f'Navigation ready: {source.name}')
+          assert home.read_bytes() == homepage
+          print(f'Processed {len(sources)} document(s). Source files and rendered index preserved.')
+          PY
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
