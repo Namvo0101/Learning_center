@@ -61,7 +61,7 @@ jobs:
                   self.feed(source)
                   self.close()
 
-              def offset(self):
+              def source_position(self):
                   line, column = self.getpos()
                   return self.offsets[line - 1] + column
 
@@ -69,11 +69,11 @@ jobs:
                   if dict(attrs).get('id') == MARKER:
                       self.has_home = True
                   if tag == 'body' and self.body_end is None:
-                      self.body_end = self.offset() + len(self.get_starttag_text())
+                      self.body_end = self.source_position() + len(self.get_starttag_text())
 
               def handle_endtag(self, tag):
                   if tag == 'head' and self.head_end is None:
-                      self.head_end = self.offset()
+                      self.head_end = self.source_position()
 
           def inject(source):
               doc = Document(source)
