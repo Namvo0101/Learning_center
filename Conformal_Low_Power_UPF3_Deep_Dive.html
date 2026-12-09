@@ -1,0 +1,1151 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Conformal Low Power with UPF 3.0 | Practical Deep Dive</title><style>
+:root{--ink:#172e46;--muted:#425c75;--blue:#0f568d;--line:#dbe6ef;--green:#0d6753;--paper:#fff;--bg:#eef4f8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue);text-underline-offset:.16em}button{font:inherit}a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #147861;outline-offset:3px}p,h1,h2,h3,figure{margin:0}
+.top{padding:3rem 1.15rem 2.5rem;background:#112d45;color:#fff}.top-inner{max-width:1140px;margin:auto}.top .kicker{color:#8fe2c9}.kicker{font-size:.76rem;font-weight:800;letter-spacing:.10em;color:var(--green)}h1{font-size:clamp(2.75rem,6.4vw,5.35rem);line-height:1.04;letter-spacing:-.058em;margin:.52rem 0 .78rem}h1 span{color:#87dec5}.intro{font-size:clamp(1.08rem,2.15vw,1.34rem);max-width:70ch;color:#d6edf8}.toplinks{margin-top:1.1rem;font-size:.89rem}.toplinks a{color:#a3f3da;margin-right:1.1rem}
+.page{max-width:1180px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:1.2rem;margin:0 auto;padding:1.12rem 1rem 2rem}aside{position:sticky;top:.7rem;align-self:start;max-height:calc(100vh - 1.4rem);overflow:auto;background:#f9fcfe;border:1px solid var(--line);border-radius:12px;padding:.85rem}.toc>summary{cursor:pointer;font-size:1rem;font-weight:800}.toc h2{font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;color:var(--green);margin:.72rem 0 .24rem}.toc ol{list-style:none;padding:0;margin:0}.toc a{text-decoration:none;display:flex;gap:.5rem;align-items:baseline;font-size:.84rem;line-height:1.34;padding:.27rem .15rem}.toc a span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.75rem;flex:0 0 1.2rem}.toc a:hover{text-decoration:underline}
+main{min-width:0}.scope,.chapter,.bibliography{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:clamp(1rem,3.5vw,2.35rem);margin:0 0 1.05rem;scroll-margin-top:1rem}.scope{border-left:4px solid #1a7b65}.scope h2{font-size:1.18rem;margin-bottom:.35rem}.scope p+p{margin-top:.55rem}.scope strong{color:#173f5e}.chapter h2,.bibliography h2{font-size:clamp(1.58rem,3.05vw,2.55rem);letter-spacing:-.039em;line-height:1.13;margin:.33rem 0 .65rem}.lead{font-size:clamp(1rem,1.8vw,1.17rem);color:var(--muted);max-width:79ch}.refs{white-space:nowrap;font-size:.78em}
+figure{margin:1.15rem 0 1.25rem;background:#f9fcff;border:1px solid #cbdde9;border-radius:10px;overflow:hidden}.svg-scroll{overflow:auto;overscroll-behavior-x:contain}.svg-scroll svg{display:block;width:100%;height:auto;min-width:640px}.svg-scroll:focus-visible,.table-scroll:focus-visible{outline-offset:-4px}figcaption{border-top:1px solid var(--line);background:#fff;padding:.6rem .75rem;font-size:.92rem;color:#263f57}.fig-controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:0 .75rem .6rem;background:#fff}.fig-controls button{display:none;color:#174f75;font-size:.8rem;background:#edf6fc;border:1px solid #b7cde1;border-radius:5px;padding:.24rem .46rem;cursor:pointer}.js .fig-controls button{display:inline-block}.fig-controls span{display:none;color:var(--muted);font-size:.78rem}
+.explanation{max-width:80ch;margin:.88rem 0}.explanation h3{font-size:1.04rem;margin-bottom:.13rem;color:#154868}.explanation p{overflow-wrap:anywhere}.formula{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:1.15rem}.formula>div{background:#edf6fa;border-left:3px solid #278575;padding:.65rem .7rem}.formula b,.formula span{display:block}.formula span{font-size:1.1rem;color:#214e66}
+.table-scroll{overflow:auto;margin-top:1.1rem}.table-scroll table{width:100%;border-collapse:collapse;min-width:480px;font-size:.94rem}.table-scroll th,.table-scroll td{border-bottom:1px solid #d9e6ef;padding:.53rem .65rem;vertical-align:top;text-align:left}.table-scroll thead{background:#174768;color:#fff}.table-scroll tbody th{color:#173b56}.table-scroll tr:nth-child(even){background:#edf4fa}.table-scroll thead tr{background:none}.bibliography ol{padding-left:1.5rem}.bibliography li{margin:.55rem 0}.footer{font-size:.84rem;color:var(--muted)}
+@media(max-width:950px){.page{grid-template-columns:1fr}.page aside{position:static;max-height:none}.toc>div{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}.fig-controls span{display:inline}}
+@media(max-width:565px){.top{padding:2rem 1rem 1.45rem}.page{padding:.65rem;gap:.62rem}.toc>div{grid-template-columns:1fr}.toc a{padding:.33rem .17rem}.formula{grid-template-columns:1fr}.scope,.chapter,.bibliography{padding:1rem}.svg-scroll svg{min-width:620px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:#fff;font-size:11pt}.top{background:#fff;color:var(--ink);padding:0 0 9mm}.top h1 span,.top .kicker{color:var(--green)}.intro{color:var(--ink)}.page{display:block;max-width:none;padding:0}.toplinks,aside,.fig-controls,.footer{display:none}.chapter,.scope,.bibliography{padding:0;border:0;margin-bottom:8mm}.chapter h2{break-after:avoid}.svg-scroll{overflow:visible}.svg-scroll svg{min-width:0}.table-scroll table{min-width:0}figure,table{break-inside:avoid}.chapter{scroll-margin-top:0}}
+.page{max-width:1320px;grid-template-columns:253px minmax(0,1fr)}.top-inner{max-width:1285px}.top h1{max-width:19ch}.chapter p{margin:.78rem 0;max-width:90ch}.chapter li{margin:.36rem 0}.chapter h3{font-size:1.26rem;line-height:1.27;margin:1.55rem 0 .5rem;color:#154768}.chapter h3::before{content:"";display:inline-block;vertical-align:.03em;width:5px;height:.78em;background:#18826b;margin-right:.45rem;border-radius:2px}.chapter ul,.chapter ol{padding-left:1.5rem}.chapter pre{background:#162c44;color:#f0f7ff;border-radius:8px;padding:.88rem;overflow:auto;font-size:.82rem;line-height:1.55;tab-size:2}.chapter code:not(pre code){background:#edf3fa;padding:.09em .22em;border-radius:4px;color:#244e70;overflow-wrap:anywhere}.chapter pre code{font:inherit}.chapter table{min-width:580px}.chapter table th,.chapter table td{overflow-wrap:anywhere}.chapter th[scope="row"]{min-width:125px}.chapter .ref{font-size:.78em;text-decoration:none;font-weight:730}.chapter figure .svg-scroll svg{min-width:670px}.chapter blockquote{margin:.85rem 0;padding:.25rem .85rem;background:#f0f6f9;border-left:4px solid #22816f}.demo{border:1px solid #c7dce6;border-radius:9px;padding:1rem;background:#f1f8fa}.chapter .demo h3{margin:.15rem 0 .65rem}.demo-controls,.demo-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.58rem}.demo-controls label{display:grid;gap:.18rem;font-weight:690;font-size:.88rem}.demo-controls select{color:#1d435d;background:white;border:1px solid #acc9db;border-radius:6px;padding:.45rem;font:inherit;min-width:0}.demo-values div{background:white;border:1px solid #dbe6ef;padding:.4rem .52rem;border-radius:6px}.demo-values dt{font-size:.77rem;color:#466078}.demo-values dd{margin:.08rem 0 0;font-weight:790}.result{padding:.58rem;border-left:4px solid #626e82;background:#e8eef4}.result[data-tone="good"]{border-color:#127c65;background:#e5f5ed}.result[data-tone="bad"]{border-color:#a33949;background:#ffeef0}.rulefoot{max-width:82ch}.toplinks a{display:inline-block}.doc-meta{color:#a0d9e5;font-size:.82rem;margin-top:.7rem}.toplinks a:focus-visible{outline-color:#8ce2cb}@media(max-width:950px){.page{grid-template-columns:1fr}.toc>div{display:block}}@media(max-width:620px){.demo-controls,.demo-values{grid-template-columns:1fr}.chapter table{min-width:640px}.chapter figure .svg-scroll svg{min-width:665px}}@media print{.chapter pre{white-space:pre-wrap}.chapter table{min-width:0}.table-scroll{overflow:visible}.chapter .svg-scroll svg{min-width:0!important}.demo-controls{display:none}}</style></head><body id="top"><header class="top"><div class="top-inner"><p class="kicker">TÀI LIỆU NGHIÊN CỨU · PHYSICAL DESIGN</p><h1>Cadence Conformal <span>Low Power</span></h1><p class="intro">UPF 3.0 (IEEE 1801-2015) · Từ input, đường đi của dữ liệu và check ở từng checkpoint đến cách debug và chốt report.</p><p class="doc-meta">SOC / PCP / VDD_MEM · Ví dụ minh họa, không phải báo cáo sign-off</p><p class="toplinks"><a href="#worked">Bắt đầu với 1 crossing</a><a href="#inputs">Bộ input</a><a href="#sequence">Trình tự</a><a href="#checks">Các check</a><a href="#review">Sau khi chạy</a><a href="#lab">Mini-lab</a></p></div></header><div class="page"><aside><details class="toc" open><summary>Mục lục</summary><div><section><h2>Nội dung chính</h2><ol><li><a href="#worked"><span>01</span>Tool thực sự làm gì? Đi hết một crossing trong 4 bước</a></li><li><a href="#quick"><span>02</span>Toàn cảnh: Verify kiểm đến đâu?</a></li><li><a href="#map"><span>03</span>Bản đồ reference SOC / PCP / MEM</a></li><li><a href="#inputs"><span>04</span>Tool dùng input gì?</a></li><li><a href="#sequence"><span>05</span>Trình tự vận hành và những gì tool có thể kiểm</a></li><li><a href="#upf"><span>06</span>UPF 3.0: từ file text đến object và crossing</a></li><li><a href="#checks"><span>07</span>Danh mục check: đọc từ ý định đến bằng chứng</a></li><li><a href="#modes"><span>08</span>Verify, equivalence, LEC, LVS: tránh kết luận chéo</a></li><li><a href="#review"><span>09</span>Sau khi chạy: quy trình review và debug</a></li><li><a href="#lab"><span>10</span>Lab thủ công và mutation plan</a></li><li><a href="#handoff"><span>11</span>Bàn giao sign-off: báo cái đã chứng minh, khoanh cái còn thiếu</a></li><li><a href="#sources"><span>↗</span>Nguồn tham khảo</a></li></ol></section></div></details></aside><main><section class="chapter" id="worked" aria-labelledby="h-worked"><p class="kicker">CHƯƠNG 01</p><h2 id="h-worked">Tool thực sự làm gì? Đi hết một crossing trong 4 bước</h2><p><strong>Câu trả lời trước khi đi vào flow:</strong> CLP Verify lấy thiết kế đã triển khai và hỏi: <strong>“Trong power state mà UPF yêu cầu bảo vệ, crossing thật này có thực hiện đúng chức năng low-power không?”</strong> Để trả lời, tool cần ghép <strong>yêu cầu từ UPF</strong>, <strong>đường và kết nối thật từ netlist</strong>, <strong>ý nghĩa của cell/pin từ Liberty</strong>, rồi áp phép kiểm trong phạm vi run. Kỹ sư có thể dùng đúng bốn bước đó để đọc log và debug; đây không phải thứ tự bắt buộc của scheduler nội bộ. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-2" aria-label="Nguồn 2">[2]</a><a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a></p>
+<figure id="figure-foursteps"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 01. Bốn việc CLP Verify làm cho một crossing: đọc yêu cầu, dựng hiện trạng, đối chiếu và báo bằng chứng."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 265" role="img" aria-labelledby="f-foursteps-title" font-family="system-ui,Arial,sans-serif"><title id="f-foursteps-title">Four steps to check one low-power crossing</title><defs><marker id="f-foursteps-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-foursteps-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-foursteps-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-foursteps-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-foursteps-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-foursteps-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="265" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Four questions CLP Verify answers for one crossing</text><rect x="34" y="75" width="218" height="104" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="143" y="109" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">1. Requirement</text><text x="143" y="133" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">UPF: select the path,</text><text x="143" y="152" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">state and policy</text><path d="M256 127L265 127" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-foursteps-blue)"/><rect x="272" y="75" width="218" height="104" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="381" y="109" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">2. Implementation</text><text x="381" y="133" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Netlist: trace the path;</text><text x="381" y="152" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Liberty: interpret the cell</text><path d="M494 127L503 127" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-foursteps-blue)"/><rect x="510" y="75" width="218" height="104" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="619" y="109" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">3. Comparison</text><text x="619" y="133" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Can the actual cell</text><text x="619" y="152" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">meet the policy in this state?</text><path d="M732 127L741 127" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-foursteps-blue)"/><rect x="748" y="75" width="218" height="104" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="857" y="109" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">4. Evidence</text><text x="857" y="133" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Find mismatches by rule,</text><text x="857" y="152" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">object and run scope</text><text x="500" y="217" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Worked case: an isolation cell is present, but its clamp supply turns off.</text><text x="500" y="244" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">This is a debug sequence, not a fixed order of internal checks.</text></svg></div><figcaption>Hình 01. Bốn việc CLP Verify làm cho một crossing: đọc yêu cầu, dựng hiện trạng, đối chiếu và báo bằng chứng.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="foursteps">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<div class="table-scroll" role="region" aria-label="Bảng: Tool thực sự làm gì? Đi hết một crossing trong 4 bước" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Tool cần xác định</th>
+<th scope="col">Bằng chứng đầu ra để mình debug</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong>1. Đọc yêu cầu</strong></th>
+<td>UPF chọn crossing nào, cần bảo vệ gì, trong điều kiện nguồn nào?</td>
+<td>Scope, source/sink, strategy, clamp/sense, supply association và state đã resolve.</td>
+</tr>
+<tr>
+<th scope="row"><strong>2. Đọc hiện trạng</strong></th>
+<td>Data đi qua instance nào, cell đó thực hiện gì, control và PG pin nối đâu?</td>
+<td>Driver → sink trace từ netlist; master và pin role từ Liberty; actual pin → net từ PG Verilog.</td>
+</tr>
+<tr>
+<th scope="row"><strong>3. Đối chiếu</strong></th>
+<td>Theo state và rule đang xét, phần tử bảo vệ trên path có đủ điều kiện thực hiện yêu cầu?</td>
+<td>Missing/wrong type, clamp/sense, control hoặc supply mismatch nếu được kiểm.</td>
+</tr>
+<tr>
+<th scope="row"><strong>4. Báo kết quả</strong></th>
+<td>Run đã đánh giá object nào và thấy mismatch gì?</td>
+<td>Rule/severity, object/path, bằng chứng expected versus actual, và coverage/waiver nếu có.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Case xuyên suốt là ví dụ học tập, không phải báo cáo project:</strong> data đi từ PCP sang receiver SOC. Có một isolation cell <code>u_iso</code> clamp 0 khi <code>ISO_REQ = 1</code>, giả sử control còn hợp lệ. Cố tình cho chân nguồn thực hiện clamp nối nhầm <strong>VDD_PCP</strong> thay vì <strong>VDD_SOC</strong>. Chỉ thay một binding; giữ nguyên master, path và control để tách đúng nguyên nhân.</p>
+<h2>Trước bước 1: tool phải đọc được bộ input đang chạy</h2>
+<p>Khi mở log, tìm <strong>top đã elaborate</strong>, netlist đang là <strong>PG-connected view</strong> của đúng checkpoint, Liberty đã link đúng master, và UPF apply đúng root scope. Các lỗi đọc, link, missing pin hoặc unresolved object có thể được phát hiện ngay trong setup. <strong>“Đọc file thành công” và “strategy đã áp lên đúng crossing” là hai việc khác nhau.</strong> Ví dụ <code>u_pcp</code> đổi path sau flatten thì phải sửa scope/mapping; đếm zero isolation violations lúc đó chưa trả lời câu hỏi về crossing ban đầu.</p>
+<h2>Bước 1. Đọc yêu cầu: khi PCP mất nguồn, SOC cần thấy gì?</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Tool thực sự làm gì? Đi hết một crossing trong 4 bước" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Từ UPF</th>
+<th scope="col">Giá trị trong ví dụ</th>
+<th scope="col">Ý nghĩa ở bước kiểm</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Domain và phạm vi</th>
+<td>Source thuộc PCP; sink thuộc SOC.</td>
+<td>Chọn đúng hai đầu driver/sink và nhánh fanout mà strategy bao phủ.</td>
+</tr>
+<tr>
+<th scope="row">Supply association</th>
+<td>Logic PCP dùng VDD_PCP, receiver SOC dùng VDD_SOC; VDD_MEM là rail bổ sung, xét riêng.</td>
+<td>Không đổi nghĩa “PCP OFF” thành “mọi rail liên quan PCP đều OFF”.</td>
+</tr>
+<tr>
+<th scope="row">System state</th>
+<td><code>SOC_ON_PCP_OFF</code>: VDD_PCP OFF; VDD_SOC và VDD_MEM ON.</td>
+<td>Data từ driver dùng VDD_PCP không còn bảo đảm; SOC receiver vẫn đang hoạt động.</td>
+</tr>
+<tr>
+<th scope="row">Isolation strategy</th>
+<td>Giả sử crossing này phải clamp 0; active-high request; supply cấp chức năng clamp là VDD_SOC theo policy ví dụ.</td>
+<td>Đây là <strong>expected</strong>: khi source không còn hợp lệ, receiver phải thấy 0. Phải resolve được strategy vào đúng crossing, không chỉ tìm thấy một dòng <code>set_isolation</code> trong file.</td>
+</tr>
+</tbody></table></div>
+<p>Một câu có thể ghi ngay vào worksheet: <strong>“Với PCP→SOC ở <code>SOC_ON_PCP_OFF</code>, cần clamp 0 và đường clamp/control phải còn nguồn hợp lệ.”</strong> Chưa nói gì về actual master hay rail thực của instance.</p>
+<h2>Bước 2. Dựng đường thực tế: từ data qua cell tới pin nguồn</h2>
+<figure id="figure-tracewalk"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 02. Trace riêng ba đường: data PCP→SOC, isolation control và rail thực sự cấp clamp."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 350" role="img" aria-labelledby="f-tracewalk-title" font-family="system-ui,Arial,sans-serif"><title id="f-tracewalk-title">Data, control and actual clamp supply at the isolation cell</title><defs><marker id="f-tracewalk-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-tracewalk-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-tracewalk-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-tracewalk-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-tracewalk-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-tracewalk-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="350" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Follow the data path, control and clamp supply separately</text><rect x="38" y="137" width="262" height="81" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="169" y="169.5" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">PCP driver</text><text x="169" y="193.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">u_pcp/u_tx/Q</text><rect x="382" y="137" width="238" height="81" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="501" y="169.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">u_iso: A to Y</text><text x="501" y="193.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">ISO_EXAMPLE master</text><rect x="700" y="137" width="264" height="81" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="832" y="169.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">SOC receiver</text><text x="832" y="193.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">u_soc/u_rx/D</text><path d="M306 177L374 177" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-tracewalk-blue)"/><path d="M626 177L692 177" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-tracewalk-blue)"/><text x="338" y="132" font-size="16" font-weight="550" fill="#1b5d92" text-anchor="middle">pcp_valid</text><text x="662" y="132" font-size="16" font-weight="550" fill="#1b5d92" text-anchor="middle">soc_valid</text><path d="M501 92L501 128" fill="none" stroke="#9e3041" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-tracewalk-red)"/><text x="501" y="75" font-size="16" font-weight="550" fill="#9e3041" text-anchor="middle">PG Verilog: u_iso/VDD is tied to VDD_PCP</text><path d="M501 275L501 229" fill="none" stroke="#86500b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-tracewalk-amber)"/><text x="501" y="301" font-size="16" font-weight="550" fill="#86500b" text-anchor="middle">ISO_REQ: verify source, sense and every control stage</text><text x="500" y="329" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Liberty identifies the clamp supply pin. PG Verilog tells which rail it actually uses.</text></svg></div><figcaption>Hình 02. Trace riêng ba đường: data PCP→SOC, isolation control và rail thực sự cấp clamp.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="tracewalk">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>A · Dùng PG Verilog để dựng đường signal.</strong> Tìm driver, receiver và đúng nhánh fanout. Trace theo pin: <code>u_pcp/u_tx/Q → pcp_valid → u_iso/A → u_iso/Y → soc_valid → u_soc/u_rx/D</code>. Một ISO tồn tại ở nhánh khác không bảo vệ receiver đang kiểm. Nếu có LS hoặc buffer ở giữa, mở rộng path qua các pin thật thay vì đoán theo tên instance.</p>
+<p><strong>B · Dùng Liberty để hiểu master.</strong> Netlist cho biết <code>u_iso</code> là instance của master nào. Trong master <strong>giả định</strong> này, <code>Y = A &amp; !ISO_REQ</code> khi đủ nguồn; pin VDD cấp output/clamp; VSS là ground tham chiếu. Kiểm <code>function</code>, related PG pins, <code>pg_pin</code> role và power behavior của đúng master. Nếu model thực có nhiều pin PG hoặc bias, không mặc định chỉ kiểm VDD. <strong>Liberty định nghĩa vai trò của VDD, không cho biết VDD của instance nối net nào.</strong></p>
+<p><strong>C · Quay lại PG Verilog để lấy binding.</strong> Trong ví dụ, actual là <code>.VDD(VDD_PCP)</code>. Trace qua port/alias/global net đến rail bằng đúng scope. Nếu control qua inverter/buffer, cũng trace từng cell trên đường <code>iso_req → ISO_REQ</code> và nguồn nuôi chúng. Giả định control tốt dưới đây chỉ để cô lập lỗi binding.</p>
+<pre><code class="language-verilog">// Ví dụ rút gọn để trace bằng tay, không phải netlist project.
+ISO_EXAMPLE u_iso (
+  .A(pcp_valid), .ISO_REQ(iso_req), .Y(soc_valid),
+  .VDD(VDD_PCP), .VSS(VSS)
+);
+</code></pre>
+<blockquote>
+<p><strong>Đừng nhảy cóc:</strong> “Cell nằm ở vùng SOC” không chứng minh pin clamp nối VDD_SOC. “Tên net là VDD” cũng không chứng minh rail đang ON. Ghép đủ <strong>master → pin role → instance pin → actual net → state</strong>.</p>
+</blockquote>
+<h2>Bước 3. Đối chiếu: lần lượt loại trừ nguyên nhân, giữ nguyên state</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Tool thực sự làm gì? Đi hết một crossing trong 4 bước" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Câu hỏi debug</th>
+<th scope="col">Expected</th>
+<th scope="col">Actual của case sai rail</th>
+<th scope="col">Kết luận trong mô hình</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Crossing có thuộc strategy?</th>
+<td>PCP driver → SOC receiver trong phạm vi policy.</td>
+<td>Hai endpoint đúng như giả định.</td>
+<td><strong>Applicable</strong> nếu scope/strategy đã resolve.</td>
+</tr>
+<tr>
+<th scope="row">Có phần tử bảo vệ trên đúng nhánh?</th>
+<td>Data đi qua ISO hoặc phần tử đủ chức năng.</td>
+<td><code>u_iso</code> ở ngay nhánh tới SOC.</td>
+<td>Không phải missing ISO.</td>
+</tr>
+<tr>
+<th scope="row">Master có chức năng clamp 0?</th>
+<td>ISO_REQ=1 → Y phải về 0 nếu đủ nguồn.</td>
+<td>Liberty giả định <code>Y = A &amp; !ISO_REQ</code>.</td>
+<td>Master có điều kiện logic phù hợp.</td>
+</tr>
+<tr>
+<th scope="row">Control assert đúng và còn hiệu lực?</th>
+<td>Request đúng sense; driver và tầng đệm còn nguồn.</td>
+<td>Tạm giữ <code>ISO_REQ = 1</code>, hợp lệ trong ví dụ.</td>
+<td>Tách khỏi lỗi polarity/AON.</td>
+</tr>
+<tr>
+<th scope="row"><strong>Pin thực hiện clamp có còn được cấp nguồn?</strong></th>
+<td>Rail đó ON khi PCP OFF.</td>
+<td><code>u_iso/VDD → VDD_PCP → OFF</code>.</td>
+<td><strong>Sai binding trong ví dụ: Y không còn được bảo đảm clamp 0.</strong></td>
+</tr>
+</tbody></table></div>
+<figure id="figure-statecompare"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 03. Giữ nguyên instance và kết nối: lỗi cấp clamp có thể không lộ ở ON/ON, nhưng xuất hiện khi PCP OFF."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 344" role="img" aria-labelledby="f-statecompare-title" font-family="system-ui,Arial,sans-serif"><title id="f-statecompare-title">Compare the same ISO binding in active and sleep states</title><defs><marker id="f-statecompare-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-statecompare-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-statecompare-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-statecompare-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-statecompare-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-statecompare-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="344" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Same implementation, different power states</text><rect x="43" y="85" width="428" height="190" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="257" y="152" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Active: PCP ON, SOC ON</text><text x="257" y="176" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">u_iso/VDD connects to VDD_PCP</text><text x="257" y="195" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDD_PCP is ON</text><text x="257" y="214" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Data can pass with isolation released</text><rect x="530" y="85" width="428" height="190" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="744" y="152" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">Sleep: PCP OFF, SOC ON</text><text x="744" y="176" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Same u_iso/VDD connection</text><text x="744" y="195" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDD_PCP is now OFF</text><text x="744" y="214" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">The clamp is not guaranteed</text><path d="M480 176L521 176" fill="none" stroke="#5f4694" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-statecompare-violet)"/><text x="500" y="314" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">An active-mode pass does not prove that clamp behavior is valid in sleep.</text></svg></div><figcaption>Hình 03. Giữ nguyên instance và kết nối: lỗi cấp clamp có thể không lộ ở ON/ON, nhưng xuất hiện khi PCP OFF.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="statecompare">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<div class="table-scroll" role="region" aria-label="Bảng: Tool thực sự làm gì? Đi hết một crossing trong 4 bước" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Case so sánh, giữ nguyên data path và master</th>
+<th scope="col">ON/ON, ISO_REQ=0</th>
+<th scope="col">PCP OFF, SOC ON, ISO_REQ=1</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">ISO VDD nối <strong>VDD_SOC</strong></th>
+<td>Y truyền theo A nếu nguồn/ground hợp lệ.</td>
+<td>VDD_SOC còn ON → clamp 0 nếu control và model hợp lệ.</td>
+</tr>
+<tr>
+<th scope="row">ISO VDD nối <strong>VDD_PCP</strong></th>
+<td>Y vẫn có thể truyền theo A vì VDD_PCP ON; một rule cấu trúc vẫn có thể thấy binding sai.</td>
+<td>VDD_PCP OFF → không bảo đảm clamp; không được suy Y=0 chỉ từ công thức Boolean.</td>
+</tr>
+<tr>
+<th scope="row">ISO VDD đúng, <strong>control mất hiệu lực</strong></th>
+<td>Có thể không lộ nếu PG của tầng control vẫn ON ở Active.</td>
+<td>Nguồn clamp tốt nhưng request không bảo đảm; trace inverter/buffer. Đây là <strong>lỗi khác</strong> với sai binding.</td>
+</tr>
+<tr>
+<th scope="row">ISO VDD đúng, <strong>bypass một fanout SOC</strong></th>
+<td>Cả hai nhánh có thể truyền dữ liệu.</td>
+<td>Chỉ nhánh thực sự đi qua ISO được bảo vệ; debug theo từng sink.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Điểm mấu chốt:</strong> cùng một netlist có thể trông đúng khi hai rail đều ON nhưng lỗi trong tình huống UPF cần bảo vệ. CLP không làm rail tắt thật. Nó kiểm điều kiện theo <strong>state đã mô hình hóa</strong>, với input/rule đủ coverage. Đối chiếu logic trình bày ở đây để hiểu cơ chế, không khẳng định mỗi check nội bộ được chạy đúng thứ tự bảng.</p>
+<h2>Bước 4. Báo điểm lệch: từ một report quay về đúng chỗ sửa</h2>
+<pre><code class="language-text">TEACHING RECORD ONLY — not a Cadence log or a project result
+Scenario        : SOC_ON_PCP_OFF
+Crossing        : PCP driver -&gt; SOC receiver
+Strategy        : illustrative clamp 0 while PCP is OFF
+Affected object : u_iso/VDD (illustrative instance and pin)
+Expected        : clamp supply remains valid (VDD_SOC in this example)
+Actual          : u_iso/VDD is connected to VDD_PCP, which is OFF
+Consequence     : output clamp is not guaranteed at the SOC receiver
+Rule/severity   : copy exact values only from the real CLP report
+</code></pre>
+<p>Khi gặp một lỗi thật, đi từ <strong>rule và object</strong> về <strong>path → state → strategy → Liberty master/pin → actual PG connection</strong>. Có release/setup không trình bày tất cả trường trên cùng một dòng; ghép summary, object report, UPF, Liberty, PG Verilog và DB để đủ bằng chứng. Nếu actual DB đúng nhưng PG export sai, sửa export. Nếu DB sai thật, sửa kết nối ở implementation và export lại. Nếu intent chọn sai crossing/rail, đưa về owner UPF/Arch; không đổi rail chỉ để làm report sạch. Sau ECO, rerun cùng scope/rule/state và kiểm cả các sinks dùng chung control.</p>
+<p><strong>Nếu không thấy violation:</strong> vẫn cần bằng chứng crossing đã được chọn, state phù hợp, model đã link, rule đã được evaluate và kết quả không bị lọc/waive. Nếu report không đủ chi tiết, ghi <strong>chưa xác nhận</strong>, không ghi PASS. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a></p>
+<h2>Từ ví dụ này mở rộng ra các nhóm khác</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Tool thực sự làm gì? Đi hết một crossing trong 4 bước" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Muốn mở rộng sang</th>
+<th scope="col">Đổi câu hỏi ở bước đối chiếu thành</th>
+<th scope="col">Mở chương</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Sai scope hoặc sai file</th>
+<td>Crossing này <strong>tồn tại trong design đang được phân tích</strong> và đã bind tới đúng strategy chưa?</td>
+<td><a href="#inputs">Bộ input</a> · <a href="#upf">Resolve UPF</a></td>
+</tr>
+<tr>
+<th scope="row">Thiếu hoặc sai level shifter</th>
+<td>Ở các mode áp dụng, hai đầu dùng rail/điện áp nào và <strong>master trên path</strong> có hỗ trợ đúng hướng?</td>
+<td><a href="#checks">Danh mục check</a></td>
+</tr>
+<tr>
+<th scope="row">Sai enable của ELS hoặc ISO</th>
+<td>Driver control và tất cả inverter/buffer còn nguồn? Polarity, clamp và behavior đúng theo model?</td>
+<td><a href="#checks">Danh mục check</a></td>
+</tr>
+<tr>
+<th scope="row">Retention</th>
+<td>Đúng flop được chọn chưa? Backup rail và SAVE/RESTORE có hợp lệ khi rail chính OFF?</td>
+<td><a href="#checks">Danh mục check</a></td>
+</tr>
+<tr>
+<th scope="row">Tại sao Verify và LEC/LVS khác kết luận?</th>
+<td>Mỗi phép kiểm đang so với <strong>reference/assumptions nào</strong>?</td>
+<td><a href="#modes">So sánh chế độ</a></td>
+</tr>
+<tr>
+<th scope="row">Thứ tự thực tế và cách đóng lỗi</th>
+<td>Dofile/log xác nhận đã load gì, evaluate gì, và rerun đã đóng đúng case chưa?</td>
+<td><a href="#sequence">Trình tự vận hành</a> · <a href="#review">Checklist sau run</a></td>
+</tr>
+<tr>
+<th scope="row">Muốn tự kiểm ngay ví dụ sai rail</th>
+<td>Thử ON/ON, PCP OFF, đổi VDD binding hoặc làm mất control.</td>
+<td><a href="#lab">Mini-lab</a></td>
+</tr>
+</tbody></table></div>
+<p><strong>Áp lại vào project Nam:</strong> đây là cách đọc một lỗi giả định PCP→SOC, không phải kết luận topology hoặc pin thật của design. Với standalone LS đã trace <code>VDDI → VDD_MEM</code>, <code>SOC_ON_PCP_OFF</code> <strong>không làm VDDI OFF</strong> chỉ vì PCP OFF; cần trace driver của A và đúng master để hiểu path. Với <code>VDD_PCP</code> đi từ bump vào mesh và không có PSW trong design đang xét, tài liệu vẫn không quy cho một cơ chế ngắt nguồn cụ thể. Tool dùng state OFF trong UPF để kiểm implementation trong scope, không suy được phần cứng ngoài scope.</p>
+</section>
+<section class="chapter" id="quick" aria-labelledby="h-quick"><p class="kicker">CHƯƠNG 02</p><h2 id="h-quick">Toàn cảnh: Verify kiểm đến đâu?</h2><p><strong>Conformal Low Power (CLP) Verify kiểm power intent và implementation theo power scenario.</strong> UPF xác định <strong>yêu cầu</strong>: domain/supply/state, crossing cần bảo vệ, clamp và control. Liberty định nghĩa <strong>cell có thể làm gì và cần pin nguồn nào</strong>. RTL hoặc netlist định nghĩa <strong>design đang có gì</strong>. Với PG netlist post-route, CLP còn có thể dùng <strong>kết nối nguồn đến từng instance</strong> để suy ra supply association và crossing thực tế, rồi đối chiếu với intent và rule của run. Dofile chọn dữ liệu, mode và check. Log/report cho biết những gì thực sự được xử lý. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-2" aria-label="Nguồn 2">[2]</a></p>
+<figure id="figure-evidence"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 04. CLP đối chiếu power intent, ngữ nghĩa cell và kết nối design dưới phạm vi của run."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 350" role="img" aria-labelledby="f-evidence-title" font-family="system-ui,Arial,sans-serif"><title id="f-evidence-title">Three sources of evidence and the rule engine</title><defs><marker id="f-evidence-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-evidence-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-evidence-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-evidence-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-evidence-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-evidence-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="350" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">CLP checks relationships across inputs</text><rect x="35" y="69" width="260" height="75" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="165" y="98.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">UPF</text><text x="165" y="122.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Expected behavior and states</text><rect x="370" y="69" width="260" height="75" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="98.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Liberty</text><text x="500" y="122.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Cell behavior and PG pin roles</text><rect x="705" y="69" width="260" height="75" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="835" y="98.5" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">Design view</text><text x="835" y="122.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Actual paths and pin bindings</text><path d="M166 150V188H418V221" fill="none" stroke="#126451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-evidence-green)"/><path d="M500 150V221" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-evidence-blue)"/><path d="M834 150V188H582V221" fill="none" stroke="#5f4694" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-evidence-violet)"/><rect x="326" y="229" width="348" height="74" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="258" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">CLP evaluation</text><text x="500" y="282" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Rule, object and scenario within scope</text><text x="500" y="329" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Use the log to verify what ran, not just what the dofile requested.</text></svg></div><figcaption>Hình 04. CLP đối chiếu power intent, ngữ nghĩa cell và kết nối design dưới phạm vi của run.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="evidence">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<div class="table-scroll" role="region" aria-label="Bảng: Toàn cảnh: Verify kiểm đến đâu?" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bạn muốn trả lời</th>
+<th scope="col">Phép kiểm phù hợp</th>
+<th scope="col">Đâu là vật chứng</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">UPF được đọc và bind đúng design chưa?</th>
+<td>Power-intent quality / setup trong Verify</td>
+<td>Read log, lỗi semantic, scope, domain/state inventory</td>
+</tr>
+<tr>
+<th scope="row">Crossing có được bảo vệ đúng theo intent không?</th>
+<td>CLP Verify trên một design view</td>
+<td>Source/sink, state, strategy, instance/master, rule/result</td>
+</tr>
+<tr>
+<th scope="row">Implementation vẫn tương đương thiết kế golden khi xét power intent không?</th>
+<td>Power-aware equivalence, Golden/Revised</td>
+<td>Mapping, compare points, kết quả equivalent/non-equivalent/unproven và assumptions</td>
+</tr>
+<tr>
+<th scope="row">Layout thực sự đã nối rail từ bump tới chân cell không?</th>
+<td>Trace Innovus/extraction, LVS/PG connectivity và đối chiếu CLP netlist</td>
+<td>DB và netlist trích, vị trí pin/geometry và reference</td>
+</tr>
+<tr>
+<th scope="row">Rail có đủ điện áp, timing đạt và wake đúng thứ tự không?</th>
+<td>IR/EM, STA, power-aware simulation/assertions và các phép kiểm phù hợp</td>
+<td>Báo cáo của mỗi phép kiểm theo mode/corner/sequence</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ranh giới:</strong> Datasheet mô tả capability, input class và những check có thể làm; không công bố thứ tự scheduler nội bộ của mọi release. Các bước ở đây là <strong>trình tự vận hành và quan hệ phụ thuộc của dữ liệu</strong>. Không mặc định ISO chạy trước LS, không khẳng định mọi rule tự bật, không giả định luôn có một dòng PASS cho từng crossing. Đối chiếu run thực tế bằng banner, dofile, log, summary và drill-down. Tài liệu không có license/release hay run project để kiểm chứng cú pháp CLI, rule ID, coverage hoặc PASS của Nam. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a><a class="ref" href="#src-4" aria-label="Nguồn 4">[4]</a></p>
+<p><strong>Từ khóa bằng chứng:</strong> <em>Confirmed in source</em> = vendor/IEEE công bố. <em>Project observation</em> = dữ kiện Nam đã trace hoặc đã trao đổi. <em>Illustrative mutation</em> = tình huống dự đoán, chưa chạy CLP. <em>Unknown</em> = dữ liệu chưa có; không biến thành PASS, FAIL hay “Not run”.</p>
+</section>
+<section class="chapter" id="map" aria-labelledby="h-map"><p class="kicker">CHƯƠNG 03</p><h2 id="h-map">Bản đồ reference SOC / PCP / MEM</h2><p><strong>Power intent đang bàn:</strong> VDD_SOC nuôi SOC và còn ON trong mode PCP ngủ. VDD_PCP là rail logic chính của PCP. VDD_MEM được tham chiếu tách riêng, qua supply handle bổ sung của PCP, không mặc định có power domain MEM thứ ba. Ví dụ association: <code>PCP.vdd_mem_supply → VDD_MEM_SS → VDD_MEM</code>. Kiểm tên scope và object trong UPF thực trước khi copy vào dofile.</p>
+<div class="table-scroll" role="region" aria-label="Bảng: Bản đồ reference SOC / PCP / MEM" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">State đã thảo luận</th>
+<th align="right">VDD_SOC</th>
+<th align="right">VDD_PCP</th>
+<th align="right">VDD_MEM</th>
+<th scope="col">Ý nghĩa kiểm</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">SOC_ON_PCP_ON</th>
+<td align="right">0.675 V</td>
+<td align="right">0.585 V</td>
+<td align="right">0.540 V</td>
+<td>Rail ON. Kiểm voltage crossing, đường data normal, binding.</td>
+</tr>
+<tr>
+<th scope="row">SOC_ON_PCP_OFF</th>
+<td align="right">0.675 V</td>
+<td align="right">OFF</td>
+<td align="right">0.540 V</td>
+<td>PCP logic có thể mất hiệu lực; các cell cấp SOC/MEM có thể vẫn có nguồn.</td>
+</tr>
+<tr>
+<th scope="row">SOC_OFF_PCP_OFF</th>
+<td align="right">OFF</td>
+<td align="right">OFF</td>
+<td align="right">OFF</td>
+<td>Mode toàn chip mất nguồn theo mô hình; không mặc định SOC cần nhận clamp.</td>
+</tr>
+</tbody></table></div>
+<p>Các số ở đây là giá trị đã được ghi trong trao đổi về power-state table, <strong>không phải phép đo silicon</strong>. Không thêm kịch bản SOC OFF/PCP ON, hay MEM OFF/SOC ON, vào coverage của project chỉ để minh họa. Nếu kiến trúc yêu cầu chúng ở top, xác nhận và thêm bằng quy trình kiểm soát intent, sau đó chạy riêng.</p>
+<figure id="figure-states"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 05. Ở mode SOC_ON_PCP_OFF, rail MEM vẫn ON dù VDD_PCP OFF."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 360" role="img" aria-labelledby="f-states-title" font-family="system-ui,Arial,sans-serif"><title id="f-states-title">SOC PCP MEM power states</title><defs><marker id="f-states-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-states-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-states-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-states-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-states-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-states-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="360" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Reference scenarios: three rails tracked independently</text><text x="190" y="83" font-size="20" font-weight="780" fill="#1b5d92" text-anchor="middle">Power state</text><text x="464" y="83" font-size="20" font-weight="780" fill="#1b5d92" text-anchor="middle">VDD_SOC</text><text x="649" y="83" font-size="20" font-weight="780" fill="#1b5d92" text-anchor="middle">VDD_PCP</text><text x="834" y="83" font-size="20" font-weight="780" fill="#1b5d92" text-anchor="middle">VDD_MEM</text><rect x="35" y="99" width="310" height="57" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="190" y="137.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">SOC_ON_PCP_ON</text><rect x="388" y="99" width="152" height="57" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="464" y="137.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">0.675 V</text><rect x="573" y="99" width="152" height="57" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="649" y="137.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">0.585 V</text><rect x="758" y="99" width="152" height="57" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="834" y="137.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">0.540 V</text><rect x="35" y="169" width="310" height="57" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="190" y="207.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">SOC_ON_PCP_OFF</text><rect x="388" y="169" width="152" height="57" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="464" y="207.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">0.675 V</text><rect x="573" y="169" width="152" height="57" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="649" y="207.5" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">OFF</text><rect x="758" y="169" width="152" height="57" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="834" y="207.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">0.540 V</text><rect x="35" y="239" width="310" height="57" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="190" y="277.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">SOC_OFF_PCP_OFF</text><rect x="388" y="239" width="152" height="57" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="464" y="277.5" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">OFF</text><rect x="573" y="239" width="152" height="57" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="649" y="277.5" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">OFF</text><rect x="758" y="239" width="152" height="57" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="834" y="277.5" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">OFF</text><text x="500" y="333" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">PCP OFF does not imply MEM OFF. SOC stays on in the illustrated PCP sleep state.</text></svg></div><figcaption>Hình 05. Ở mode SOC_ON_PCP_OFF, rail MEM vẫn ON dù VDD_PCP OFF.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="states">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<div class="table-scroll" role="region" aria-label="Bảng: Bản đồ reference SOC / PCP / MEM" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Đường cần phân biệt</th>
+<th scope="col">Dữ kiện/giả định dùng trong tài liệu</th>
+<th scope="col">Điều còn phải xác nhận tại run</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">A. Standalone LS vào SOC</th>
+<td>VDDI đã trace về VDD_MEM; rail phía output tham chiếu VDD_SOC.</td>
+<td>Master, pin nguồn phía Y, source actual/top port annotation, trạng thái thực tác động lên path.</td>
+</tr>
+<tr>
+<th scope="row">B. PCP → SOC isolation</th>
+<td>Dùng isolation/rail clamp của một <strong>case minh họa</strong> để làm rõ sleep; sơ đồ có thể có LS trước ISO.</td>
+<td>Strategy thật, endpoint, instance, clamp, location, PG và report.</td>
+</tr>
+<tr>
+<th scope="row">C. LVL có enable</th>
+<td>Quan hệ đã trao đổi: <code>isoEnSink → NOT → E</code>. <code>E</code> và <code>EN</code> là các tên được nhắc ở hai view.</td>
+<td>Port map, nhánh inverter, rail nuôi inverter, master, pin role, polarity/y behavior. Không gộp với A nếu master/path khác.</td>
+</tr>
+<tr>
+<th scope="row">D. SOC → PCP isolation</th>
+<td>Hướng khác từng xuất hiện trong dàn ý/đồ thị học tập.</td>
+<td>Receiver còn hoạt động ở state nào và strategy/sequence nào yêu cầu clamp; đừng suy từ case B.</td>
+</tr>
+<tr>
+<th scope="row">Rail PCP ở DB</th>
+<td>Nam trace từ bump xuống mesh; design đang xét không có PSW theo thông tin đã trao đổi.</td>
+<td>Chỗ nào và bằng cách nào rail mất nguồn ở cấp hệ thống chưa xác nhận. Không dùng UPF OFF để suy ra PMIC hay switch nội.</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="chapter" id="inputs" aria-labelledby="h-inputs"><p class="kicker">CHƯƠNG 04</p><h2 id="h-inputs">Tool dùng input gì?</h2><figure id="figure-inputmap"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 06. Chọn design view theo điều cần chứng minh. PG Verilog là bằng chứng pin-to-rail ở post-route."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 329" role="img" aria-labelledby="f-inputmap-title" font-family="system-ui,Arial,sans-serif"><title id="f-inputmap-title">Inputs by implementation checkpoint</title><defs><marker id="f-inputmap-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-inputmap-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-inputmap-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-inputmap-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-inputmap-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-inputmap-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="329" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Choose the design view that can answer the question</text><rect x="34" y="81" width="288" height="80" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="178" y="113" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">RTL + UPF</text><text x="178" y="137" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Early intent and scope review</text><path d="M326 121L349 121" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-inputmap-blue)"/><rect x="356" y="81" width="288" height="80" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="113" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Logical Verilog</text><text x="500" y="137" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Post-synthesis cell mapping</text><path d="M648 121L671 121" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-inputmap-blue)"/><rect x="678" y="81" width="288" height="80" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="822" y="113" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">PG Verilog</text><text x="822" y="137" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Post-route pin-to-rail binding</text><rect x="34" y="191" width="288" height="80" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="178" y="223" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">UPF 3.0</text><text x="178" y="247" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Domain, state and strategy</text><path d="M326 231L349 231" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-inputmap-blue)"/><rect x="356" y="191" width="288" height="80" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="223" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Liberty</text><text x="500" y="247" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Master, data pin and PG model</text><path d="M648 231L671 231" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-inputmap-blue)"/><rect x="678" y="191" width="288" height="80" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="822" y="223" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">Run manifest</text><text x="822" y="247" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Top, release, views and rule scope</text><text x="500" y="305" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">DEF/LEF and Innovus DB can support physical cross-probing; check the actual run setup.</text></svg></div><figcaption>Hình 06. Chọn design view theo điều cần chứng minh. PG Verilog là bằng chứng pin-to-rail ở post-route.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="inputmap">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<h2>1. Bộ input theo từng loại run</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Tool dùng input gì?" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">RTL / pre-map</th>
+<th scope="col">Post-synthesis Verify</th>
+<th scope="col">Post-route Verify</th>
+<th scope="col">Power-aware equivalence</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Dofile / setup</th>
+<td>Release, mode, top, lib/read order, options, scope/rule</td>
+<td>Tương tự, pin/cell mapping và logic netlist</td>
+<td>Tương tự, chọn đúng physical/PG input và check</td>
+<td>Hai sides, setup/mapping/compare assumptions đúng flow</td>
+</tr>
+<tr>
+<th scope="row">RTL hoặc logical Verilog</th>
+<td>RTL + dependencies/defines/black boxes</td>
+<td>Netlist mapped của Genus; PG nếu flow export</td>
+<td>Không thay PG netlist bằng logical view khi cần actual PG</td>
+<td>Golden thường RTL hoặc baseline; Revised là implementation cần compare</td>
+</tr>
+<tr>
+<th scope="row">PG-connected Verilog</th>
+<td>Không có pin binding vật lý cuối</td>
+<td>Dùng nếu checkpoint có PG view phù hợp</td>
+<td><strong>Chính để trace pin-to-net và top supply connectivity ở post-route</strong></td>
+<td>Nếu compare setup yêu cầu revised PG-aware view</td>
+</tr>
+<tr>
+<th scope="row">UPF IEEE 1801-2015</th>
+<td>Intent cho đúng top/scope/hierarchy</td>
+<td>UPF tương ứng với Genus handoff, hoặc remap được chứng minh</td>
+<td>UPF phù hợp final Innovus checkpoint và naming; giữ origin/derived lineage</td>
+<td>Intent gắn riêng với Golden/Revised theo flow, có thể liên hệ nhưng không mặc định cùng file</td>
+</tr>
+<tr>
+<th scope="row">Liberty / model views</th>
+<td>Cần cho primitives, hard macros, cell semantics khi áp dụng</td>
+<td>Lib đúng master và các cell low-power</td>
+<td>Các lib cùng revision, có PG semantics đầy đủ cho std cell/IP/ISO/LS/RET/AON/PSW nếu có</td>
+<td>Models trên cả hai side, nhất quán với proof setup</td>
+</tr>
+<tr>
+<th scope="row">DEF/LEF, Innovus DB</th>
+<td>Không phải input mặc định</td>
+<td>Có thể dùng riêng để debug/bổ sung</td>
+<td><strong>Không mặc định là input lõi CLP</strong>. Đọc nếu release/dofile/check thật sự cần; hữu ích khi cross-probe physical pin/placement/route.</td>
+<td>Chỉ khi flow cụ thể đòi hỏi</td>
+</tr>
+<tr>
+<th scope="row">SPICE, CDL, custom model</th>
+<td>Không mặc định</td>
+<td>Tùy phạm vi/IP</td>
+<td>Có thể cho circuit-level flow/license thích hợp; không ghép mặc định vào CLP Verify chuẩn</td>
+<td>Có thể cho custom/circuit equivalence do edition hỗ trợ</td>
+</tr>
+</tbody></table></div>
+<p>Cadence công bố physical netlist flow dùng power-aware Verilog và Liberty; UPF cung cấp intent cho đối chiếu yêu cầu. Datasheet phân biệt khả năng transistor/circuit integrity của GXL với low-power Verify tiêu chuẩn. Không tự suy SPEF, SDF, SDC, SAIF/VCD, GDS hay DEF bắt buộc phải nạp chỉ vì file ấy tồn tại trong run directory. Chứng minh theo dofile và log load. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-2" aria-label="Nguồn 2">[2]</a><a class="ref" href="#src-8" aria-label="Nguồn 8">[8]</a></p>
+<h2>2. Mỗi input trả lời được và không trả lời được gì?</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Tool dùng input gì?" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">File / lớp</th>
+<th scope="col">Trường cần mở</th>
+<th scope="col">CLP/debug dùng thế nào</th>
+<th scope="col">Không chứng minh được</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">UPF · design hierarchy</th>
+<td><code>create_power_domain</code>, element/extent/scope; <code>set_design_attributes</code>, <code>set_port_attributes</code> nếu dùng</td>
+<td>Bind instance/port vào intent; gán driver/receiver supply ở boundary, tôn trọng scope</td>
+<td>Cell đã có pin nối rail vật lý nào</td>
+</tr>
+<tr>
+<th scope="row">UPF · supply network</th>
+<td><code>create_supply_port</code>, <code>create_supply_net</code>, <code>connect_supply_net</code>, <code>create_supply_set</code>, domain supply association</td>
+<td>Resolve supply object/function và entry scope; phát hiện missing hoặc association sai</td>
+<td>Dây/via/bump nối đúng về geometry, chất lượng supply theo IR</td>
+</tr>
+<tr>
+<th scope="row">UPF · state &amp; strategy</th>
+<td><code>add_power_state</code>, <code>create_power_state_group</code> nếu flow dùng; <code>set_isolation</code>, <code>set_level_shifter</code>, <code>set_retention</code>, <code>create_power_switch</code> nếu có; <code>use_interface_cell</code> nếu có</td>
+<td>Xác định mode, crossing applicability, clamp/sense, retention/PG expectations và mapping</td>
+<td>Fsm thực hiện đúng thứ tự thời gian; hay mọi lệnh tồn tại trong project</td>
+</tr>
+<tr>
+<th scope="row">Liberty · PG semantics</th>
+<td><code>pg_pin</code>, direction/function, <code>pg_type</code>, <code>related_power_pin</code>, <code>related_ground_pin</code>, <code>power_down_function</code>, model attributes được release hỗ trợ</td>
+<td>Giải nghĩa chân, nguồn/ground liên quan và hành vi mất nguồn của master; nhận diện primitive/special cell khi có đủ model</td>
+<td>Net top-level nào nối vào pin instance; rail có ON trong system state nào</td>
+</tr>
+<tr>
+<th scope="row">PG Verilog</th>
+<td>Module/master, instance/hierarchy, data net, control net, PG named pin, net tiếp qua port/tie/assign theo export</td>
+<td>Trace driver→sink và instance PG pin→rail; đối chiếu nguồn thực được export với UPF/Liberty</td>
+<td>Đường kim loại đứt/short không hiện trong export, voltage droop, vị trí vật lý nếu file không có</td>
+</tr>
+<tr>
+<th scope="row">Dofile/log mang ngữ cảnh</th>
+<td>Release/licensed mode, actual read order, top, file/order, exclusions, deferred checks, boundaries</td>
+<td>Kiểm input thực sự được đọc, rule enabled/evaluated, mapping/exclusions và severity</td>
+<td>Dòng lệnh “đã gọi” không tự chứng minh check đã thực hiện trên object mong muốn</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ví dụ hiểu pin:</strong> Cùng tên <code>VDD</code> có thể xuất hiện trong nhiều masters. Liberty cho biết pin VDD của <em>master đó</em> liên quan tới output Y như thế nào; PG Verilog cho biết <code>u_iso.VDD</code> gắn net nào; UPF cho biết rail/strategy/state nào cần hợp lệ. Không match chuỗi tên <code>VDD</code> giữa hai file như thể chúng cùng là tên rail.</p>
+<h2>3. Manifest tối thiểu để không nhầm bộ dữ liệu</h2>
+<pre><code class="language-text">RUN_ID           = &lt;checkpoint&gt;_&lt;revision&gt;_&lt;mode&gt;
+MODE             = VERIFY | POWER_AWARE_EQUIVALENCE
+TOOL / EDITION   = &lt;banner, build, release and licensed options&gt;
+TOP / SCOPE      = &lt;elaborated top and UPF application root&gt;
+DESIGN           = &lt;actual netlist paths, revision, SHA-256&gt;
+UPF_SOURCES      = &lt;base + exported/refined files in real read order&gt;
+LIB_MODELS       = &lt;file list, library revisions, PG views, macro stubs&gt;
+OPTION_SET       = &lt;mode, rule filters, waivers, black boxes, read settings&gt;
+EXPECTED CASES   = &lt;crossing × relevant state × check family&gt;
+ARTIFACTS        = &lt;full log, setup/profile, report, evidence and waivers&gt;
+</code></pre>
+<p>Sau synthesis/route, đối chiếu tên instance từ netlist xuất ra với UPF; không chỉ dùng filename cùng timestamp. Dùng hash cho input, ghi nguồn top/block, loại netlist (logical/PG), version của macro, origin của SUPPLY backup/alias và cách flow xử lý global nets. Nếu có UPF dẫn xuất, giữ diff hoặc cross-reference đến file gốc để phân biệt refinement hợp lệ và intent thất lạc.</p>
+</section>
+<section class="chapter" id="sequence" aria-labelledby="h-sequence"><p class="kicker">CHƯƠNG 05</p><h2 id="h-sequence">Trình tự vận hành và những gì tool có thể kiểm</h2><figure id="figure-flow"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 07. Trình tự vận hành có thể theo vết qua log. Thứ tự scheduler nội bộ không được giả định."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 378" role="img" aria-labelledby="f-flow-title" font-family="system-ui,Arial,sans-serif"><title id="f-flow-title">Observable verification workflow</title><defs><marker id="f-flow-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-flow-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-flow-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-flow-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-flow-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-flow-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="378" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Observable workflow, not a fixed internal scheduler</text><rect x="34" y="73" width="214.25" height="86" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="141.125" y="108" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">Set up run</text><text x="141.125" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Mode, release, top</text><path d="M252.25 116L266.25 116" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="273.25" y="73" width="214.25" height="86" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="380.375" y="108" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Link input</text><text x="380.375" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Libraries and design</text><path d="M491.5 116L505.5 116" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="512.5" y="73" width="214.25" height="86" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="619.625" y="108" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Resolve intent</text><text x="619.625" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">UPF scope, rails, states</text><path d="M730.75 116L744.75 116" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="751.75" y="73" width="214.25" height="86" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="858.875" y="108" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">Find crossings</text><text x="858.875" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Per driver / sink path</text><path d="M868 165V188H123V216" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="34" y="224" width="214.25" height="84" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="141.125" y="258" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Evaluate</text><text x="141.125" y="282" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Structure, function, PG</text><path d="M252.25 266L266.25 266" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="273.25" y="224" width="214.25" height="84" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="380.375" y="258" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">Review</text><text x="380.375" y="282" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Coverage and violations</text><path d="M491.5 266L505.5 266" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="512.5" y="224" width="214.25" height="84" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="619.625" y="258" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">Fix</text><text x="619.625" y="282" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Change the true source</text><path d="M730.75 266L744.75 266" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-flow-blue)"/><rect x="751.75" y="224" width="214.25" height="84" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="858.875" y="258" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Rerun</text><text x="858.875" y="282" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Same scope with new data</text><text x="500" y="348" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Check groups may overlap or execute at different points depending on release and options.</text></svg></div><figcaption>Hình 07. Trình tự vận hành có thể theo vết qua log. Thứ tự scheduler nội bộ không được giả định.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="flow">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Hai thứ tự không giống nhau:</strong> (1) thứ tự nhóm thao tác kỹ sư thực hiện và có thể kiểm từ dofile; (2) thứ tự xử lý nội bộ, có thể lồng ở lúc đọc UPF, lúc apply/resolve hoặc lúc chạy rule. S01–S13 dưới đây là quy trình tái lập và quan hệ phụ thuộc. Các S07–S11 là các nhóm kiểm sau khi dữ liệu đã đủ; không khẳng định engine duyệt chúng tuyến tính theo bảng. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a><a class="ref" href="#src-4" aria-label="Nguồn 4">[4]</a></p>
+<div class="table-scroll" role="region" aria-label="Bảng: Trình tự vận hành và những gì tool có thể kiểm" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Bước</th>
+<th scope="col">Hành động và nhóm check</th>
+<th scope="col">Ví dụ liên hệ design</th>
+<th scope="col">Bằng chứng cần mở</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong>S01. Chọn phép kiểm</strong></th>
+<td>Chọn Verify hoặc equivalence, checkpoint, release, scope và metadata.</td>
+<td>Post-route final ECO dùng Verify với PG Verilog; không nhầm lệnh compare Golden/Revised.</td>
+<td>Banner, dofile, run command, log header.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S02. Đọc và link models</strong></th>
+<td>Load Liberty/PG/macro models; kiểm master, pin definitions, related supplies và duplicate/incomplete models.</td>
+<td>Cell LVL có VDDI, VDD, VSS, bias/well theo model; đọc đúng variant và pin E/EN.</td>
+<td>Read-lib log, resolved library/master, pin inventory, model warnings.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S03. Elaboration</strong></th>
+<td>Resolve top, instance path, width, black box, named connections, driver/sink và net aliases.</td>
+<td>Flatten làm mất path của u_pcp trong UPF cũ; bus bit hoặc escaped name không bind.</td>
+<td>Top, instance counts, unresolved refs, boundaries, link report.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S04. Đọc và kiểm UPF</strong></th>
+<td>Parse syntax/features; semantic check: scope/element, supply/strategy, controls, state references. Resolve mapping độc lập với việc tên được parse.</td>
+<td><code>vdd_mem_supply</code> tồn tại nhưng không resolve đúng từ instance scope; <code>u_pcp/*</code> cho zero target.</td>
+<td>UPF read/quality logs, strategy/element/object inventory, unsupported commands.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S05. Resolve/derive supply</strong></th>
+<td>Từ intent build handle→set→function. Từ PG view trace top pins, PG nets, switch nếu có, pin associations để derive binding phía actual.</td>
+<td>PCP.primary tới VDD_PCP; LVL VDDI tới VDD_MEM, output rail tới VDD_SOC. Alias hợp lệ phải trace được về cùng connectivity.</td>
+<td>Abstract vs actual supply network, leaf binding, domain/supply conflicts.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S06. Resolve states</strong></th>
+<td>Bind supply/domain/group states, values/relations, evaluate applicability theo scope/option.</td>
+<td>SOC_ON_PCP_OFF có SOC 0.675 V, PCP OFF, MEM 0.540 V; không coi MEM OFF theo PCP domain OFF.</td>
+<td>State inventory, unresolved/excluded states, requirements vs evaluated evidence.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S07. Discover crossings</strong></th>
+<td>Enumerate driver→sink per bit/boundary/supply; áp direction, elements, filters, placement, exception và scope.</td>
+<td>Một net fanout ra sink PCP lẫn SOC. Cùng net không đồng nghĩa cùng strategy cho mọi nhánh.</td>
+<td>Boundary path gồm source/sink, pin/supply, selected strategy và scope.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S08. Structural checks</strong></th>
+<td>Tìm phần tử bảo vệ đúng nhánh; kiểm missing, redundant, wrong type/path/control/placement theo rule.</td>
+<td>LS có ở fanout SOC nhưng bypass trên một nhánh; đối chiếu protection từng sink.</td>
+<td>Crossing trace, instance type, A/Y, role, location policy, rule.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S09. Functional/control checks</strong></th>
+<td>So function/polarity/clamp hoặc retention behavior theo state/constraint; trace control còn hiệu lực.</td>
+<td>ISO_REQ active-high qua NOT → EN active-high pass. Nếu bỏ NOT, sleep có thể pass data thay vì clamp.</td>
+<td>Strategy, Boolean model, control path từ driver tới E/EN, rail của từng tầng, state.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S10. PG / special cells</strong></th>
+<td>Kiểm pin-to-rail, shorts/opens trong model, wrong supply association; giữ ISO/RET/AON/LS/PSW trong phạm vi rule phù hợp.</td>
+<td><code>u_iso/VDD</code> nối VDD_PCP khiến clamp rail OFF; retention backup PG pin cũng không được nối switched nếu phải giữ state.</td>
+<td>Pin-level actual, expected supply, state, root of connection, report.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S11. Check theo edition/mode</strong></th>
+<td>Nếu cần, power-aware equivalence là run riêng; circuit-level integrity cũng cần license/data phù hợp.</td>
+<td>Verify pass không chứng minh Genus netlist tương đương RTL golden; nhận diện proof status riêng.</td>
+<td>Golden/Revised manifest, mapping/compare summaries hoặc circuit evidence.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S12. Report và review</strong></th>
+<td>Lưu full log, rule/severity/suppression, source ↔ UPF ↔ instance trace, result và phạm vi.</td>
+<td>Không có ISO violation có thể là check không áp, bị waive hoặc chưa đánh giá; không tự ghi PASS.</td>
+<td>Summary + detail + evidence cho expected case.</td>
+</tr>
+<tr>
+<th scope="row"><strong>S13. Fix, rerun, closure</strong></th>
+<td>Sửa đúng nơi sinh lỗi; re-export views, rerun cùng scope với revision mới, review delta và waiver.</td>
+<td>Sửa AON buffer/inverter, PG binding hoặc UPF strategy đúng owner; kiểm lại các crossing dùng control chung.</td>
+<td>ECO diff, hash, before/after, regression rule/state coverage, sign-off owner.</td>
+</tr>
+</tbody></table></div>
+<h2>Runbook dofile: xương sống, không phải cú pháp Cadence</h2>
+<pre><code class="language-text"># PSEUDOCODE — không copy/execute nguyên khối.
+start licensed CLP Verify for selected release
+set reproducible run profile and record tool banner
+load correct Liberty and macro models
+read/elaborate design at exact top using logical or PG-aware view
+load/apply the release-matched IEEE 1801-2015 power intent
+review parse/link/quality checks; stop or resolve blocking issues
+run supported validation/check groups using approved rule options
+write profile, supply/domain/state/crossing and violation evidence
+archive raw log, manifests and waivers with design revision
+</code></pre>
+<p>Một số flow tổ chức load/commit khác nhau; verify/report cũng có thể được wrapper gọi nhiều lần. <strong>Dùng help và command reference của đúng build</strong> để điền các lệnh thật. Không lấy ví dụ CPF cũ, một forum snippet hoặc tên thương mại XL/GXL để suy cú pháp của UPF 3.0. Phần Tcl dưới chỉ là minh họa đối chiếu dữ liệu, không phải một UPF hoàn chỉnh.</p>
+</section>
+<section class="chapter" id="upf" aria-labelledby="h-upf"><p class="kicker">CHƯƠNG 06</p><h2 id="h-upf">UPF 3.0: từ file text đến object và crossing</h2><figure id="figure-resolve"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 08. Chuỗi resolve supply handle trong UPF và trace pin-to-rail của một LS."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 296" role="img" aria-labelledby="f-resolve-title" font-family="system-ui,Arial,sans-serif"><title id="f-resolve-title">Resolved supply handles versus actual PG paths</title><defs><marker id="f-resolve-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-resolve-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-resolve-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-resolve-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-resolve-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-resolve-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="296" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Resolve each object before comparing intent and connectivity</text><rect x="34" y="72" width="210.5" height="74" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="139.25" y="101" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">UPF scope</text><text x="139.25" y="125" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">PCP domain</text><path d="M248.5 109L267.5 109" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-resolve-blue)"/><rect x="274.5" y="72" width="210.5" height="74" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="379.75" y="101" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Supply handle</text><text x="379.75" y="125" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">vdd_mem_supply</text><path d="M489 109L508 109" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-resolve-blue)"/><rect x="515" y="72" width="210.5" height="74" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="620.25" y="101" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Supply set</text><text x="620.25" y="125" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDD_MEM_SS</text><path d="M729.5 109L748.5 109" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-resolve-blue)"/><rect x="755.5" y="72" width="210.5" height="74" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="860.75" y="101" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">Supply function</text><text x="860.75" y="125" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">power: VDD_MEM</text><rect x="34" y="177" width="281.3333333333333" height="74" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="174.66666666666666" y="206" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Endpoint</text><text x="174.66666666666666" y="230" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">u_lvl/A</text><path d="M319.3333333333333 214L352.3333333333333 214" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-resolve-blue)"/><rect x="359.3333333333333" y="177" width="281.3333333333333" height="74" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="206" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Master semantics</text><text x="500" y="230" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Input supply pin: VDDI</text><path d="M644.6666666666666 214L677.6666666666666 214" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-resolve-blue)"/><rect x="684.6666666666666" y="177" width="281.3333333333333" height="74" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="825.3333333333333" y="206" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">PG connection</text><text x="825.3333333333333" y="230" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">u_lvl/VDDI → VDD_MEM</text><text x="500" y="278" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">VDDI binding does not identify the supply of the external data driver.</text></svg></div><figcaption>Hình 08. Chuỗi resolve supply handle trong UPF và trace pin-to-rail của một LS.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="resolve">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Theo dõi từng lớp:</strong> <code>UPF_scope → domain / port / instance → supply handle → supply set → function → supply net</code>. Mỗi layer có identity và scope. Kiểm một object chiếu từ intent, rồi trace đường tương ứng từ actual design; không dùng phép so tên thô. Cadence mô tả derive supply sets/crossings từ physical netlist và mô tả domain propagation để tìm boundary trên RTL/logical netlist. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-5" aria-label="Nguồn 5">[5]</a><a class="ref" href="#src-6" aria-label="Nguồn 6">[6]</a></p>
+<pre><code class="language-text">NORMALIZED EVIDENCE (không phải cú pháp UPF):
+  domain: PCP
+    primary         -&gt; VDD_PCP_SS    power -&gt; VDD_PCP
+    vdd_mem_supply  -&gt; VDD_MEM_SS    power -&gt; VDD_MEM
+  domain: SOC
+    primary         -&gt; VDD_SOC_SS    power -&gt; VDD_SOC
+
+  state SOC_ON_PCP_OFF:
+    VDD_PCP_SS = OFF   VDD_MEM_SS = ON   VDD_SOC_SS = ON
+
+  selected path:
+    source supply = &lt;driver supply resolved at source&gt;
+    sink supply   = &lt;receiver supply resolved at sink&gt;
+    strategy      = &lt;policy in the correct scope and state&gt;
+</code></pre>
+<p><strong>Những bẫy phải đọc trong quality report</strong></p>
+<ol>
+<li><strong>Syntax OK nhưng bind sai:</strong> tên object hợp lệ nhưng ref sai scope, IP reused nhiều lần, hierarchy rename/flatten hoặc port bus bit không match. Xác nhận expected membership bằng số lượng hoặc sample từng instantiation, không chỉ nhìn “read completed”.</li>
+<li><strong>Port annotation không phải dây nguồn:</strong> <code>set_port_attributes</code> có thể mô tả driver/receiver supply bên kia hierarchical boundary. Không thay cho pin-to-net của LVL và không tự là nguồn của một driver khác cùng tên. Opaque macro cần interface model/assumption được duyệt.</li>
+<li><strong>Primary rail OFF nhưng rail bổ sung ON:</strong> PCP OFF nghĩa đúng theo domain-state expression của intent. Nó không bắt mọi rail liên quan đến PCP OFF. Tách supply set, domain/group states, luật phối hợp và <code>simstate</code> nếu có; <code>simstate</code> mô tả ngữ nghĩa simulation, không là đo điện áp hay mặc định mọi check hiểu giống simulation.</li>
+<li><strong>State có tên nhưng chưa đánh giá:</strong> ràng buộc scope/options, exclusion, state consistency hoặc rule semantics có thể làm scenario không áp. Một số checks không xuất coverage chi tiết state×crossing; khi đó dùng report/object sampling hoặc targeted rerun và ghi “chưa xác nhận” phần còn thiếu.</li>
+<li><strong>Supply alias != tên giống nhau:</strong> hai tên branch có thể cùng electrical net nếu trace được; hai net giống tên ở hai scopes không tự nối. Kiểm global PG rules và port connection từ top đến leaf.</li>
+<li><strong>Strategy và mapping khác nhau:</strong> <code>set_isolation</code>, <code>set_level_shifter</code>, <code>set_retention</code> cho requirement; <code>use_interface_cell</code> có thể ràng buộc master/interface/port map nếu dùng. Master có mặt trong library không chứng minh được chọn trên path.</li>
+<li><strong>PSW declaration != vật chứng PSW:</strong> chỉ áp kiểm switch topology nếu strategy/instance/model/scope có. Với rail PCP đi từ bump và không có PSW trong view đang xét, tìm boundary evidence của supply; không tạo switch ảo hoặc gắn silicon mechanism từ state.</li>
+</ol>
+<p><strong>Cách xác nhận tên lệnh trong flow:</strong> xem UPF source và log line thực tế cho <code>create_power_state_group</code>, <code>add_power_state</code>, <code>set_port_attributes</code>, <code>set_design_attributes</code>. Các lệnh UPF nói ở chương này là đối tượng để tìm, không khẳng định lệnh nào cũng có trong bộ file project, và không phải lệnh shell của CLP.</p>
+</section>
+<section class="chapter" id="checks" aria-labelledby="h-checks"><p class="kicker">CHƯƠNG 07</p><h2 id="h-checks">Danh mục check: đọc từ ý định đến bằng chứng</h2><p>Dùng bảng này để lập checklist thực hành, <strong>không phải danh sách rule ID cố định</strong>. Các nhóm structural/functional, PG, controls và intent quality có cơ sở từ Cadence. Chi tiết tên, severity, capability, scope, điều kiện fail và lệnh report phải lấy từ run đúng release. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a></p>
+<div class="table-scroll" role="region" aria-label="Bảng: Danh mục check: đọc từ ý định đến bằng chứng" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nhóm</th>
+<th scope="col">Câu hỏi check</th>
+<th scope="col">Căn cứ đối chiếu</th>
+<th scope="col">Ví dụ cần điều tra</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Top / scoped object</th>
+<td>Design intent có bám đúng instance và port?</td>
+<td>Dofile/top, hierarchy, UPF scope/extent, binding</td>
+<td><code>u_pcp</code> renamed; glob không khớp nhưng run vẫn đi tiếp.</td>
+</tr>
+<tr>
+<th scope="row">Model integrity</th>
+<td>Master được link đúng và PG semantics đủ?</td>
+<td>Liberty revision, black boxes, pg_pin, related supplies</td>
+<td>Variant LVL thiếu VDDI trong model load; không vội kết luận thiếu dây.</td>
+</tr>
+<tr>
+<th scope="row">Supply connectivity</th>
+<td>PG pin có tới đúng rail và role? Có open/short được biểu diễn?</td>
+<td>UPF supply, child port chain, PG Verilog, pg_type</td>
+<td><code>u_iso.VDD</code> tới VDD_PCP thay vì VDD_SOC.</td>
+</tr>
+<tr>
+<th scope="row">Domain/supply conflicts</th>
+<td>Intent membership và actual binding có mâu thuẫn?</td>
+<td>UPF elements + handles, pin/class association</td>
+<td>Buffer thuộc logic SOC nhưng lấy rail PCP; có thể alias, ECO sai, hoặc exception hợp lệ.</td>
+</tr>
+<tr>
+<th scope="row">Power states / policy</th>
+<td>State resolve và các rail cần đủ nguồn?</td>
+<td>UPF supply/domain/group states; report hoặc evidence equivalence setup</td>
+<td>PCP OFF nhưng MEM ON. Không đánh giá case này như VDDI OFF.</td>
+</tr>
+<tr>
+<th scope="row">LS</th>
+<td>Thiếu, dư, sai hướng/type, sai rail/vị trí?</td>
+<td>Strategy, mode voltage, crossing direction, master/pin/PG</td>
+<td>VDD_MEM 0.540 V → VDD_SOC 0.675 V; cần LS nếu intent và voltage capability yêu cầu.</td>
+</tr>
+<tr>
+<th scope="row">Isolation</th>
+<td>Thiếu/dư, sai loại, clamp, control hoặc rail?</td>
+<td>Strategy, on/off relation, function/PG, path fanout</td>
+<td>PCP OFF/SOC ON, ISO đã hiện diện nhưng rail clamp OFF.</td>
+</tr>
+<tr>
+<th scope="row">Combined interface / path</th>
+<td>Cả hai chức năng có đúng cho từng nhánh?</td>
+<td>Cả hai strategy, cell model, supply và control</td>
+<td>Một enable LS được chấp nhận cho shift, nhưng clamp/power-down còn phải chứng minh.</td>
+</tr>
+<tr>
+<th scope="row">Retention</th>
+<td>Đúng phần state, type, save/restore và backup rail?</td>
+<td>Strategy, mapping, model, control and PG binding</td>
+<td>Demo: backup PG của retention flop nối VDD_PCP.</td>
+</tr>
+<tr>
+<th scope="row">Power switch / ground switch</th>
+<td>Nếu có, upstream/downstream và control có hợp lệ?</td>
+<td>Switch model/intent, PG topology, enables/ack khi có</td>
+<td>Demo: bypass do nối tắt hai phía switch. Không gán trường hợp này cho project.</td>
+</tr>
+<tr>
+<th scope="row">AON/control and repeaters</th>
+<td>Từng tầng còn nguồn và đúng polarity trong state?</td>
+<td>Driver, buffers/inverters/ties, power supplies, control logic</td>
+<td>ISO_REQ từ SOC, nhưng inverter cuối dùng VDD_PCP.</td>
+</tr>
+<tr>
+<th scope="row">Functional equivalence</th>
+<td>Hai design có hành vi tương đương theo power model/assumptions?</td>
+<td>Golden/Revised power intent, compare points, mapping/abstraction</td>
+<td>Logic khớp ON/ON nhưng revised clamp sai trong case có coverage.</td>
+</tr>
+</tbody></table></div>
+<h2>1. Power-intent quality: kiểm trước khi debug cell</h2>
+<p><strong>Input:</strong> UPF, top/hierarchy, Liberty/models và options của run. <strong>Phương pháp quan sát được:</strong> parse, resolve và liên hệ reference tới design object; cross-probe lỗi/warning giữa file intent và instance. Quality lỗi có thể xuất hiện ngay lúc đọc intent, không nhất thiết chờ một phase “check” riêng. Cadence có video về <code>1801_LIB_NO_PG_PIN</code> phát sinh ở bước đọc IEEE 1801; đây là ví dụ vendor ghi nhận, không hứa ID giống release của Nam. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-4" aria-label="Nguồn 4">[4]</a><a class="ref" href="#src-7" aria-label="Nguồn 7">[7]</a></p>
+<p><strong>Ví dụ:</strong> strategy tham chiếu <code>vdd_mem_supply</code> nhưng supply handle chưa bind đúng scope của PCP. Nếu report unexpected zero crossings, kiểm hierarchy name, selections và power-state resolve trước khi thay đổi LS. Nếu tool báo missing PG pin, phân nhánh: pin không có trong Liberty đúng master, dùng nhầm model, named pin không khớp Verilog, hoặc vấn đề pin association. <strong>Không</strong> sửa PG route chỉ vì warning xảy ra khi read UPF. Evidence tối thiểu: filename/line → tên object → resolved path/master → nguồn model đã load.</p>
+<h2>2. PG network: binding trực tiếp, open/short và domain conflict</h2>
+<figure id="figure-pgpath"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 09. Từ output Y tra pin cấp clamp trong Liberty, rồi trace pin instance đến net nguồn thực tế."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 316" role="img" aria-labelledby="f-pgpath-title" font-family="system-ui,Arial,sans-serif"><title id="f-pgpath-title">Trace the clamp pin from Liberty to PG netlist</title><defs><marker id="f-pgpath-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-pgpath-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-pgpath-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-pgpath-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-pgpath-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-pgpath-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="316" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Trace one output to its actual supply</text><rect x="34" y="71" width="213.5" height="102" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="140.75" y="104" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Output Y</text><text x="140.75" y="128" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Check the master</text><text x="140.75" y="147" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">pin role</text><path d="M251.5 122L266.5 122" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-pgpath-blue)"/><rect x="273.5" y="71" width="213.5" height="102" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="380.25" y="104" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Related PG pin</text><text x="380.25" y="128" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDD in this</text><text x="380.25" y="147" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">teaching model</text><path d="M491 122L506 122" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-pgpath-blue)"/><rect x="513" y="71" width="213.5" height="102" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="619.75" y="104" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">Instance pin</text><text x="619.75" y="128" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">u_iso/VDD</text><text x="619.75" y="147" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">named hookup</text><path d="M730.5 122L745.5 122" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-pgpath-blue)"/><rect x="752.5" y="71" width="213.5" height="102" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="859.25" y="104" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">Actual net</text><text x="859.25" y="128" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDD_PCP</text><text x="859.25" y="147" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">OFF in sleep</text><rect x="54" y="216" width="410" height="56" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="259" y="254" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Expected: a live clamp supply</text><rect x="536" y="216" width="410" height="56" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="741" y="254" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">Actual: the pin is on an OFF rail</text><text x="500" y="301" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">A correct netlist hookup does not prove routed metal continuity.</text></svg></div><figcaption>Hình 09. Từ output Y tra pin cấp clamp trong Liberty, rồi trace pin instance đến net nguồn thực tế.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="pgpath">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Expected:</strong> <code>u_iso/VDD</code> phải cấp từ supply được strategy/model cho phép; cho case dạy học này, đó là VDD_SOC. <strong>Semantics:</strong> Y cần pin VDD cùng ground hợp lệ. <strong>Actual:</strong> PG Verilog/DB nơi <code>.VDD(VDD_PCP)</code> nối rail khác, hoặc pin để open, hoặc regression import làm alias hai mạng không đúng. <strong>Scenario:</strong> SOC_ON_PCP_OFF. <strong>Check:</strong> tool có thể báo sai nguồn, domain/supply conflict hoặc pin connectivity nếu rule và model áp dụng. Walk-back: Y → related PG pin → instance pin → immediate net → ports/aliases/top supply; so role với expected supply set, không chỉ so text. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a></p>
+<p><strong>Physical nuance:</strong> nếu PG netlist nói pin nối đúng nhưng metal thực tế bị open, CLP trên PG view không tự nhìn thấy vấn đề đó. Dùng DB/extraction/LVS/PG continuity. Tương tự, nếu CLP báo PG mismatch nhưng layout DB đúng, xem export, hierarchy scope, PG map và actual file loaded trước khi ECO.</p>
+<h2>3. Crossing inventory: đếm theo path, scope và receiver</h2>
+<p><strong>Input:</strong> topology driver/sink từ design, source/receiver supply từ PG hoặc UPF annotation và danh sách strategies/states. <strong>Cách triage:</strong> lấy source path/bit, qua boundary nào, tới fanout nào, protection ở đâu. Một driver PCP có thể fanout nội bộ PCP và ra SOC; phải che đúng tất cả nhánh SOC cần, không đơn giản đếm một instance “ISO tồn tại”. Một port macro có thể là boundary của scope kiểm và không cho truy sâu qua black box; document assumption. Một library cell có nhiều PG pin: nguồn liên quan tới <strong>pin chức năng trên path</strong> có thể khác primary domain của instance.</p>
+<p><strong>Ví dụ:</strong> net <code>pcp_valid</code> fanout tới <code>u_pcp/u_monitor/D</code> và <code>u_soc/u_rx/D</code>. Sau ECO, net SOC thứ hai downstream bypass ISO; check path per sink. Evidence: endpoints theo scope, source/sink supplies, nhánh data đi qua instance nào, state applicable, rule coverage. Không dùng raw số crossing của RTL và post-route như apples-to-apples khi có flatten, clone, bit splitting hay hierarchy change.</p>
+<h2>4. Level shifter: rail, direction, type và coverage</h2>
+<figure id="figure-ls"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 10. Tách driver supply bên ngoài với rail VDDI của standalone level shifter."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 307" role="img" aria-labelledby="f-ls-title" font-family="system-ui,Arial,sans-serif"><title id="f-ls-title">Standalone level shifter and per-side supplies</title><defs><marker id="f-ls-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-ls-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-ls-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-ls-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-ls-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-ls-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="307" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Standalone LS: separate data ownership from PG binding</text><rect x="35" y="125" width="260" height="84" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="165" y="159" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">Input data port</text><text x="165" y="183" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">External driver supply: verify</text><rect x="372" y="125" width="248" height="84" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="496" y="159" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Standalone LS</text><text x="496" y="183" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">A → Y</text><rect x="700" y="125" width="265" height="84" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="832.5" y="159" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">SOC receiver</text><text x="832.5" y="183" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Confirm every covered sink</text><path d="M301 167L363 167" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-ls-blue)"/><path d="M626 167L691 167" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-ls-blue)"/><path d="M425 86L425 117" fill="none" stroke="#5f4694" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-ls-violet)"/><path d="M567 86L567 117" fill="none" stroke="#126451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-ls-green)"/><text x="367" y="76" font-size="16" font-weight="550" fill="#5f4694" text-anchor="middle">VDD_MEM → VDDI</text><text x="627" y="76" font-size="16" font-weight="550" fill="#126451" text-anchor="middle">Output rail: VDD_SOC</text><text x="500" y="250" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">VDD_MEM remains ON when VDD_PCP is OFF.</text><text x="500" y="276" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Check the source driver separately. The supply of the LS input circuit is not proof of valid A.</text></svg></div><figcaption>Hình 10. Tách driver supply bên ngoài với rail VDDI của standalone level shifter.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="ls">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Requirement:</strong> resolve <code>set_level_shifter</code>/intent ở scope và direction. VDD_MEM 0.540 V và VDD_SOC 0.675 V khi rail ON <strong>không tự đủ</strong> để kết luận thiếu LS; phải xét strategy, thresholds/capability, rail ở source/sink thực và model. <strong>Cell semantics:</strong> tìm data A/Y, nguồn input và output theo related PG pins/role; tra voltage direction và master. <strong>Actual:</strong> trace port→A, Y→SOC sink, VDDI→VDD_MEM, rail output→VDD_SOC nếu netlist xác nhận. <strong>State:</strong> trong SOC_ON_PCP_OFF, VDDI=MEM vẫn ON, nên đừng dùng nó làm chứng cứ VDDI mất nguồn; nếu driver thực dùng VDD_PCP thì A có thể không còn hợp lệ dù LS còn cấp cả hai phía. <strong>Candidate detections:</strong> missing/redundant, wrong type, wrong connectivity, một fanout bypass. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a></p>
+<div class="table-scroll" role="region" aria-label="Bảng: Danh mục check: đọc từ ý định đến bằng chứng" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Tình huống</th>
+<th scope="col">Kiểm thủ công dự kiến</th>
+<th scope="col">Điều không suy ra</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Thay LS bằng buffer thường</th>
+<td>Path vẫn truyền logic nhưng không còn chức năng chuyển mức mà strategy yêu cầu.</td>
+<td>Không khẳng định CLP báo nếu rule/strategy không áp hoặc builder chưa resolve crossing.</td>
+</tr>
+<tr>
+<th scope="row">Đổi binding VDDI từ VDD_MEM sang VDD_PCP</th>
+<td>Check supply intent và behavior ở SOC_ON_PCP_OFF.</td>
+<td>Không coi đó là thay đổi design thực; đây là mutation giả định.</td>
+</tr>
+<tr>
+<th scope="row">VDDI đúng VDD_MEM</th>
+<td>Phía input circuit của LS có nguồn MEM ở state ON.</td>
+<td>Không suy driver ở top dùng MEM hoặc tất cả fanout SOC đều qua LS.</td>
+</tr>
+<tr>
+<th scope="row">Two-stage LS/combination cell</th>
+<td>Kiểm theo path và model, không đếm tên instance đơn giản.</td>
+<td>Không gọi automatically redundant vì thấy hai cell có chữ LS hoặc thiếu ISO standalone nếu combo đủ.</td>
+</tr>
+</tbody></table></div>
+<h2>5. Isolation: clamp, sense, supply và placement</h2>
+<figure id="figure-iso"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 11. Cùng một intent clamp, đổi một binding có thể làm ISO không còn giữ mức an toàn."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 392" role="img" aria-labelledby="f-iso-title" font-family="system-ui,Arial,sans-serif"><title id="f-iso-title">Isolation clamp correct rail versus wrong rail</title><defs><marker id="f-iso-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-iso-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-iso-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-iso-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-iso-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-iso-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="392" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Teaching case: PCP OFF, SOC ON, isolation requested</text><text x="32" y="100" font-size="19" font-weight="780" fill="#126451" text-anchor="start">Correct</text><rect x="148" y="74" width="205" height="73" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="250.5" y="102.5" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">PCP source</text><text x="250.5" y="126.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">A not guaranteed</text><rect x="408" y="74" width="184" height="73" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="102.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">ISO clamp 0</text><text x="500" y="126.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">PG: VDD_SOC</text><rect x="661" y="74" width="296" height="73" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="809" y="102.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">SOC receiver</text><text x="809" y="126.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Y = 0 with valid control</text><path d="M359 111L400 111" fill="none" stroke="#4a5e72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-iso-gray)"/><path d="M598 111L652 111" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-iso-blue)"/><path d="M500 190L500 154" fill="none" stroke="#126451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-iso-green)"/><text x="500" y="211" font-size="16" font-weight="550" fill="#126451" text-anchor="middle">VDD_SOC remains ON</text><text x="32" y="261" font-size="19" font-weight="780" fill="#9e3041" text-anchor="start">Wrong</text><rect x="148" y="234" width="205" height="73" rx="12" fill="#ecf1f6" stroke="#4a5e72" stroke-opacity=".45" stroke-width="1.5"/><text x="250.5" y="262.5" font-size="21" font-weight="790" fill="#4a5e72" text-anchor="middle">PCP source</text><text x="250.5" y="286.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">A not guaranteed</text><rect x="408" y="234" width="184" height="73" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="262.5" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">ISO loses power</text><text x="500" y="286.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">PG: VDD_PCP</text><rect x="661" y="234" width="296" height="73" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="809" y="262.5" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">SOC receiver</text><text x="809" y="286.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Clamp no longer guaranteed</text><path d="M359 271L400 271" fill="none" stroke="#4a5e72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-iso-gray)"/><path d="M598 271L652 271" fill="none" stroke="#9e3041" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-iso-red)"/><path d="M500 349L500 314" fill="none" stroke="#9e3041" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-iso-red)"/><text x="500" y="373" font-size="16" font-weight="550" fill="#9e3041" text-anchor="middle">VDD_PCP is OFF</text></svg></div><figcaption>Hình 11. Cùng một intent clamp, đổi một binding có thể làm ISO không còn giữ mức an toàn.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="iso">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Worked example B (PCP→SOC, dạy học):</strong> <code>set_isolation</code> chọn đường <code>pcp_valid → soc_rx</code>, yêu cầu clamp 0 khi isolation assert và supply clamp còn sống từ VDD_SOC. Master giả định có <code>Y = A &amp; !ISO_EN</code> với <code>ISO_EN</code> active-high và <code>Y</code> cần VDD/VSS. Nếu <code>.VDD(VDD_SOC)</code>, control đúng và model phù hợp, điều kiện để clamp 0 được đáp ứng. Nếu thay đúng một binding sang VDD_PCP, khi PCP OFF thì clamp không còn được bảo đảm dù Boolean nói Y=0 khi <code>ISO_EN=1</code>. Đây là <strong>expected failure mechanism</strong>, không là kết quả CLP đã chạy.</p>
+<pre><code class="language-verilog">// MINIMAL ILLUSTRATION. Net/pin names are teaching examples.
+ISO_EXAMPLE u_iso (
+  .A(pcp_valid), .ISO_EN(iso_req), .Y(soc_valid),
+  .VDD(VDD_SOC), .VSS(VSS)
+);
+// Mutation M03: change only .VDD(VDD_SOC) to .VDD(VDD_PCP).
+</code></pre>
+<div class="table-scroll" role="region" aria-label="Bảng: Danh mục check: đọc từ ý định đến bằng chứng" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Trường hợp</th>
+<th scope="col">Mô hình</th>
+<th scope="col">Câu hỏi mở report</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Missing / bypass</th>
+<td>Source OFF, sink còn nhận trực tiếp hoặc một nhánh fanout không được bảo vệ.</td>
+<td>Strategy áp đúng sink và state chưa? Path đi qua phần tử gián tiếp/combo không?</td>
+</tr>
+<tr>
+<th scope="row">Wrong clamp hoặc gate type</th>
+<td>Y về 1 trong khi spec cần 0, hoặc khác function/polarity.</td>
+<td>Liberty actual, required clamp và evaluated state ghi ở đâu?</td>
+</tr>
+<tr>
+<th scope="row">Wrong ISO enable</th>
+<td>Control đảo nhầm, bị tie, hoặc đường control mất nguồn.</td>
+<td>Coverage của control rule; cả chain đến pin enable, không chỉ tên net.</td>
+</tr>
+<tr>
+<th scope="row">Wrong PG</th>
+<td>Cell có mặt nhưng phần clamp thiếu nguồn khi cần.</td>
+<td>Pin nào nuôi clamp, rail nào ON theo state, GND/bias có đủ không?</td>
+</tr>
+<tr>
+<th scope="row">Redundant hoặc location khác</th>
+<td>Cell không thuộc strategy/path, dư so với intent, hoặc location không đúng yêu cầu.</td>
+<td>Scope, ownership, degree of placement/structural rule; mapping và exceptions.</td>
+</tr>
+</tbody></table></div>
+<p><strong>SOC→PCP là case khác:</strong> trong state PCP OFF, sink logic chính trên VDD_PCP có thể không còn hoạt động. Không kết luận phải clamp vì đảo mũi tên của case B. Kiểm state có sink hoạt động, sink có phụ thuộc rail MEM/AON, điều kiện transition, protocol và strategy chip-level thực. Chỉ vẽ SOC OFF/PCP ON như case giả định tách riêng nếu cần dạy, vì không có trong ba state đã đưa vào nghiên cứu này.</p>
+<h2>6. LVL có EN: tách điện áp, Boolean, power-down và polarity</h2>
+<figure id="figure-enable"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 12. Kiểm polarity, net PG và điều kiện power-down cho enabled LVL."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 338" role="img" aria-labelledby="f-enable-title" font-family="system-ui,Arial,sans-serif"><title id="f-enable-title">Enabled level shifter and AON control chain</title><defs><marker id="f-enable-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-enable-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-enable-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-enable-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-enable-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-enable-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="338" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Enabled LVL: verify both control sense and rail validity</text><rect x="39" y="80" width="214" height="69" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="146" y="106.5" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">isoEnSink</text><text x="146" y="130.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Control request</text><rect x="326" y="80" width="186" height="69" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="419" y="106.5" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">NOT</text><text x="419" y="130.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Check inverter supply</text><rect x="592" y="72" width="369" height="87" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="776.5" y="107.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">LVL: E / EN</text><text x="776.5" y="131.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Confirm port mapping and master behavior</text><path d="M259 116L318 116" fill="none" stroke="#86500b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-enable-amber)"/><path d="M518 116L584 116" fill="none" stroke="#86500b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#f-enable-amber)"/><rect x="40" y="215" width="280" height="79" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="180" y="236.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Signal logic</text><text x="180" y="260.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">E is low if request is high</text><text x="180" y="279.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">and inverter stays valid</text><rect x="360" y="215" width="280" height="79" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="236.5" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">PG validity</text><text x="500" y="260.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDDI and output rail</text><text x="500" y="279.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">are separate from A</text><rect x="681" y="215" width="280" height="79" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="821" y="236.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Output behavior</text><text x="821" y="260.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Check function and</text><text x="821" y="279.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">power-down condition</text><text x="500" y="321" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Pin names alone do not prove polarity, clamp value or wake-up timing.</text></svg></div><figcaption>Hình 12. Kiểm polarity, net PG và điều kiện power-down cho enabled LVL.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="enable">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Đường control đã thảo luận:</strong> <code>isoEnSink → NOT → E</code>. Nếu (và chỉ nếu) master thật ghi pass-enable active-high với output clamp 0 khi E=0, thì <code>isoEnSink=1 → E=0 → yêu cầu clamp 0</code>. Cần xác nhận E ở instance và EN ở Liberty/port mapping cùng chức năng; không suy từ tên. Trace chân nguồn của inverter/buffer và driver control. Ví dụ, inverter dùng VDD_PCP sẽ có thể làm E mất hiệu lực trong PCP OFF dù LS còn ON ở VDD_MEM/VDD_SOC.</p>
+<pre><code class="language-text">Ví dụ từ trao đổi về Liberty; trích một attribute, không phải một cell model đủ:
+power_down_function : &quot;!VDD + (!VDDI &amp; EN) + VSS + VPW + !BIASNW&quot;;
+</code></pre>
+<p>Đọc theo biểu thức Boolean của Liberty: <code>!</code> là phủ định, <code>&amp;</code> là AND, <code>+</code> là OR. Điều kiện phụ thuộc VDDI trong ví dụ là <strong><code>(!VDDI &amp; EN)</code></strong>, khác với <code>!VDDI</code> không điều kiện. Nếu giữ <strong>mọi term khác false</strong>, VDDI false + EN true kích hoạt term này; VDDI false + EN false không kích hoạt term này. Không lấy bảng truth table này để gán điện áp vật lý vào giá trị Boolean của VSS, VPW hoặc BIASNW; phải tra semantics của các PG pins, pin polarity, related supplies và điều kiện hợp lệ của model.</p>
+<div class="table-scroll" role="region" aria-label="Bảng: Danh mục check: đọc từ ý định đến bằng chứng" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Điều cần bằng chứng</th>
+<th scope="col">Đọc ở đâu</th>
+<th scope="col">Vì sao quan trọng</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">EN thấp là clamp hay disable kiểu khác?</th>
+<td>Output <code>function</code>, attributes và datasheet của đúng master</td>
+<td>Không suy clamp 0 chỉ từ chữ EN.</td>
+</tr>
+<tr>
+<th scope="row">Output rail thực và condition hợp lệ?</th>
+<td><code>related_power_pin</code>, <code>related_ground_pin</code>, power-down và pg pins; PG binding</td>
+<td>Tách có đủ nguồn với Boolean function.</td>
+</tr>
+<tr>
+<th scope="row">Cùng object giữa E và EN?</th>
+<td>Netlist + Liberty pin names + <code>use_interface_cell</code>/port map nếu có</td>
+<td>Tránh mất polarity qua mapping/rename/inverter.</td>
+</tr>
+<tr>
+<th scope="row">Khi PCP OFF, VDDI có OFF không?</th>
+<td>State và <code>VDDI → VDD_MEM</code> nếu trace đúng variant</td>
+<td>Không; MEM vẫn ON trong mode đã trao đổi. Muốn test VDDI OFF cần scenario riêng hợp lệ.</td>
+</tr>
+<tr>
+<th scope="row">Bias/well/control còn hợp lệ không?</th>
+<td>Liberty/PG netlist, control supply chain, waveform/assumptions</td>
+<td>VDD/VDDI ON chưa đủ để kết luận clamp.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Phạm vi evidence:</strong> <code>power_down_function</code> cho điều kiện mô hình output power-down, không tự nói giá trị clamp, thời điểm assert, không chứng minh state transition. Nếu release không nêu dùng attribute này cho rule cụ thể, chỉ dùng để <strong>giải nghĩa cell khi debug</strong>, không khẳng định đây chính xác là thuật toán rule đó. Không dùng <code>Y = A &amp; EN</code> của combo để mô tả standalone LS case A.</p>
+<h2>7. Retention / AON / switch: không áp đồng loạt</h2>
+<figure id="figure-retention"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 13. Retention và đường control đều phụ thuộc nguồn còn sống trong state liên quan."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 344" role="img" aria-labelledby="f-retention-title" font-family="system-ui,Arial,sans-serif"><title id="f-retention-title">Retention and AON control examples</title><defs><marker id="f-retention-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-retention-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-retention-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-retention-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-retention-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-retention-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="344" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Special cells depend on rails that survive the state</text><rect x="34" y="75" width="284.6666666666667" height="82" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="176.33333333333334" y="108" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">Main flop</text><text x="176.33333333333334" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">VDD_PCP may turn OFF</text><path d="M322.6666666666667 116L350.6666666666667 116" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-retention-blue)"/><rect x="357.6666666666667" y="75" width="284.6666666666667" height="82" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="108" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Retention storage</text><text x="500" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Backup supply must stay valid</text><path d="M646.3333333333334 116L674.3333333333334 116" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-retention-blue)"/><rect x="681.3333333333334" y="75" width="284.6666666666667" height="82" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="823.6666666666667" y="108" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Restore path</text><text x="823.6666666666667" y="132" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Verify mapped controls</text><rect x="34" y="198" width="284.6666666666667" height="82" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="176.33333333333334" y="231" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">AON controller</text><text x="176.33333333333334" y="255" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Live in PCP sleep</text><path d="M322.6666666666667 239L350.6666666666667 239" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-retention-blue)"/><rect x="357.6666666666667" y="198" width="284.6666666666667" height="82" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="231" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">Repeater / NOT</text><text x="500" y="255" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Check actual PG binding</text><path d="M646.3333333333334 239L674.3333333333334 239" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-retention-blue)"/><rect x="681.3333333333334" y="198" width="284.6666666666667" height="82" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="823.6666666666667" y="231" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">ISO / RET control</text><text x="823.6666666666667" y="255" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Still needs valid logic</text><text x="500" y="314" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Check on-die switch topology only when a switch is present and in scope.</text></svg></div><figcaption>Hình 13. Retention và đường control đều phụ thuộc nguồn còn sống trong state liên quan.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="retention">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<ul>
+<li><strong>Retention:</strong> UPF chọn register/strategy, nguồn giữ và control theo flow; Liberty định nghĩa master, chân chính/backup, control behavior. PG Verilog xác định backup pin thực tế. Ví dụ minh họa: master đúng và state active chạy, nhưng <code>VRET</code> lại nối VDD_PCP. Khi PCP OFF, khả năng giữ state không có bằng chứng. Kiểm selection trước (đúng vài flop cần giữ), sau đó mapping, rail, SAVE/RESTORE polarity và driver supplies. Việc thực hiện đúng trình tự theo thời gian cần kiểm riêng bằng phù hợp.</li>
+<li><strong>AON/control:</strong> CLP tài liệu công khai có nhóm check control không được cấp nguồn phù hợp. Trace driver PMU → mọi repeater/NOT/tie → chân ISO/switch/retention. Đừng dừng ở driver AON vì tầng cuối có thể thuộc PCP hoặc dùng rail sai. Nếu net fanout cùng control tới nhiều IP, mở thêm impacted sinks sau ECO.</li>
+<li><strong>Power switch:</strong> nếu implementation thực có switch, lấy upstream/downstream supply, control và model. Bypass/open/short hoặc control không còn nguồn là lỗi khả dĩ nếu được biểu diễn trong input. <strong>Với project này không có PSW trong view đang xét:</strong> không tạo test giả định “switch missing” chỉ vì có PCP OFF; xác nhận architecture cấp/ngắt rail tại boundary ngoài scope nếu cần. Không suy duy nhất một cơ chế tắt.</li>
+<li><strong>Device/circuit integrity:</strong> GXL/circuit-level flow có năng lực khác, cần dữ liệu và license phù hợp. Những gì nói về forward bias/physical connectivity ở tài liệu vendor không đồng nghĩa run Verify hiện tại đang phân tích transistor. Tách netlist-level short/open khỏi layout extraction và device physics. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a></li>
+</ul>
+</section>
+<section class="chapter" id="modes" aria-labelledby="h-modes"><p class="kicker">CHƯƠNG 08</p><h2 id="h-modes">Verify, equivalence, LEC, LVS: tránh kết luận chéo</h2><figure id="figure-modes"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 14. Verify và power-aware equivalence trả lời hai câu hỏi khác nhau."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 292" role="img" aria-labelledby="f-modes-title" font-family="system-ui,Arial,sans-serif"><title id="f-modes-title">Verify versus power-aware equivalence</title><defs><marker id="f-modes-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-modes-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-modes-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-modes-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-modes-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-modes-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="292" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Different runs, different questions</text><rect x="50" y="81" width="413" height="82" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="256.5" y="104" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">CLP Verify</text><text x="256.5" y="128" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">One design view + its power intent</text><text x="256.5" y="147" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Checks within the chosen scope</text><rect x="537" y="81" width="413" height="82" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="743.5" y="104" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Power-aware equivalence</text><text x="743.5" y="128" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Golden + Revised + associated intent</text><text x="743.5" y="147" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Proof status under compare setup</text><text x="256" y="205" font-size="16" font-weight="550" fill="#1b5d92" text-anchor="middle">Example: incorrect clamp supply</text><text x="744" y="205" font-size="16" font-weight="550" fill="#126451" text-anchor="middle">Example: revised clamp behavior differs</text><text x="500" y="257" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">LVS, STA, power integrity and power sequencing still require their own evidence.</text></svg></div><figcaption>Hình 14. Verify và power-aware equivalence trả lời hai câu hỏi khác nhau.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="modes">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<p><strong>Verify:</strong> kiểm một design view theo model/intent và phạm vi rule. <strong>Power-aware equivalence:</strong> so Golden/Revised dưới power intent và mapping/assumptions của hai side; vendor mô tả các năng lực liên quan như mô hình hóa isolation độc lập, so intent/state table và power-grid consistency tùy flow. Một run Verify pass không thay proof equivalence; một proof ON/ON không tự chứng minh kiểm clamp trong OFF state. <a class="ref" href="#src-1" aria-label="Nguồn 1">[1]</a><a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a></p>
+<div class="table-scroll" role="region" aria-label="Bảng: Verify, equivalence, LEC, LVS: tránh kết luận chéo" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Ví dụ sai nguồn ISO</th>
+<th scope="col">Một phép có thể vẫn PASS vì…</th>
+<th scope="col">Điều phải xem tiếp</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">LEC thường</th>
+<td>Equivalence chỉ xét logic trong setup không mô hình hóa PCP OFF; behavior ON/ON giống nhau.</td>
+<td>Proof assumptions và power-aware mode đã dùng chưa.</td>
+</tr>
+<tr>
+<th scope="row">LVS</th>
+<td>Layout trùng reference nếu reference cũng nối rail sai, hoặc phạm vi compare không bao hàm PG mapping tương ứng.</td>
+<td>Khác biệt với golden architecture/UPF, PG scope, extraction.</td>
+</tr>
+<tr>
+<th scope="row">STA</th>
+<td>Path active đạt timing ở scenario đã xét.</td>
+<td>Kiểm enable validity, low-power behavior, và timing theo từng OPP nếu cần.</td>
+</tr>
+<tr>
+<th scope="row">CLP Verify trên input tốt</th>
+<td>Có thể phát hiện sai binding hoặc clamp/control tùy rule và evidence.</td>
+<td>Scope/state/models/rule enabled, run summary và object detail.</td>
+</tr>
+<tr>
+<th scope="row">CLP Verify sạch nhưng thiếu evidence</th>
+<td>Có thể không evaluate đúng crossing/state hoặc đã exclude/waive.</td>
+<td>Không cấp sign-off chỉ dựa tổng violation bằng 0.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Không kết luận từ exit code:</strong> wrapper chạy hết hoặc exit 0 có thể chỉ nghĩa tool không crash. Xác nhận result policy, summary, blocking diagnostics và phạm vi report; một bài nghiên cứu không thay thế run thật.</p>
+</section>
+<section class="chapter" id="review" aria-labelledby="h-review"><p class="kicker">CHƯƠNG 09</p><h2 id="h-review">Sau khi chạy: quy trình review và debug</h2><p><strong>Nguyên tắc triage:</strong> bắt đầu từ <strong>run có hợp lệ và có coverage không</strong>, sau đó mới đi từ violation tới fix. Không đọc một dòng lỗi rời khỏi setup. Đừng dùng rating tổng hay màu xanh của dashboard thay dấu vết <code>rule → crossing → state → expected → actual → model → cause → rerun</code>.</p>
+<figure id="figure-triage"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 15. Kiểm setup, coverage và vật chứng trước khi sửa design."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 328" role="img" aria-labelledby="f-triage-title" font-family="system-ui,Arial,sans-serif"><title id="f-triage-title">Post-run review and root-cause workflow</title><defs><marker id="f-triage-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-triage-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-triage-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-triage-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-triage-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-triage-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="328" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Start with run validity, then debug the violation</text><rect x="34" y="74" width="288" height="78" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="178" y="105" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">Run identity</text><text x="178" y="129" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Release, mode, revision</text><path d="M326 113L349 113" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-triage-blue)"/><rect x="356" y="74" width="288" height="78" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="105" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Read / resolve</text><text x="500" y="129" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Scope, models, supplies</text><path d="M648 113L671 113" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-triage-blue)"/><rect x="678" y="74" width="288" height="78" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="822" y="105" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Coverage</text><text x="822" y="129" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Rules, states, exclusions</text><path d="M819 155V175H178V201" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-triage-blue)"/><rect x="34" y="209" width="288" height="78" rx="12" fill="#feecef" stroke="#9e3041" stroke-opacity=".45" stroke-width="1.5"/><text x="178" y="240" font-size="21" font-weight="790" fill="#9e3041" text-anchor="middle">Root cause</text><text x="178" y="264" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Expected ↔ pin ↔ actual</text><path d="M326 248L349 248" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-triage-blue)"/><rect x="356" y="209" width="288" height="78" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="500" y="240" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Fix ownership</text><text x="500" y="264" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Intent, model, RTL, PD</text><path d="M648 248L671 248" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-triage-blue)"/><rect x="678" y="209" width="288" height="78" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="822" y="240" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Closure</text><text x="822" y="264" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Rerun and record delta</text><text x="500" y="311" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Zero violations alone do not demonstrate coverage.</text></svg></div><figcaption>Hình 15. Kiểm setup, coverage và vật chứng trước khi sửa design.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="triage">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<h2>Checklist tuần tự cho kỹ sư PD</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Sau khi chạy: quy trình review và debug" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">#</th>
+<th scope="col">Mở gì?</th>
+<th scope="col">Kiểm cụ thể</th>
+<th scope="col">Khi chưa đạt</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">1</th>
+<td>Dofile, log header và manifest</td>
+<td>Version/build, license/mode, top, PG view, Liberty order, UPF load order, netlist checkpoint, paths/hashes.</td>
+<td>Dừng kết luận. Sửa setup trước.</td>
+</tr>
+<tr>
+<th scope="row">2</th>
+<td>Full log theo thứ tự xuất hiện</td>
+<td>Fatal/abort/truncated report, syntax, ignored/unsupported clauses, unresolved objects, missing features, warnings về fallback/model.</td>
+<td>Triage fatal trước và check tool exit policy.</td>
+</tr>
+<tr>
+<th scope="row">3</th>
+<td>Design profile / object summary</td>
+<td>Top/hierarchy, expected instance, empty domain hoặc zero selected element, black boxes, unresolved masters; so baseline.</td>
+<td>Kiểm phiên bản input, rename/flatten và mapping.</td>
+</tr>
+<tr>
+<th scope="row">4</th>
+<td>Supply network và power states</td>
+<td>Intended/actual rails, VSS, AON, membership/handles, state/voltage, unresolved/excluded states, sample pin binding.</td>
+<td>Kiểm scope UPF và PG export; đừng quy mọi mismatch về route.</td>
+</tr>
+<tr>
+<th scope="row">5</th>
+<td>Rule profile, waivers, exclusions</td>
+<td>Enabled vs actually evaluated nếu report hỗ trợ, extension options, suppression, stage-specific filters và lý do.</td>
+<td>Ghi rõ NOT ASSESSED, UNKNOWN hoặc cần rerun.</td>
+</tr>
+<tr>
+<th scope="row">6</th>
+<td>Crossing report / sampled evidence</td>
+<td>Source/sink, direction, bit, voltage, supply, strategy, protection cell và đúng state relevant.</td>
+<td>Nếu thiếu coverage detail, lấy object report/targeted rerun hoặc hỏi CAD; không tự bù bằng dự đoán.</td>
+</tr>
+<tr>
+<th scope="row">7</th>
+<td>Violation summary và details</td>
+<td>Rule, severity, số instance/sink khác nhau, liên kết cùng root cause, false-positive candidates có evidence.</td>
+<td>Lưu full detail rồi gom theo nguyên nhân, tránh sửa từng triệu chứng.</td>
+</tr>
+<tr>
+<th scope="row">8</th>
+<td>Cross-probe UPF/Liberty/PG/DB</td>
+<td>Nắm expected intent, pin semantics, actual binding, scenario; trace control từ source qua buffers tới cell.</td>
+<td>Phân loại lỗi: Input/model, Power intent, Mapping/logic, Export, Physical PG, Coverage/assumption.</td>
+</tr>
+<tr>
+<th scope="row">9</th>
+<td>Owner + ECO + re-export</td>
+<td>Sửa đúng nguồn sinh lỗi: kiến trúc/UPF, RTL, library/CAD, place/route hoặc exporter. Ghi lý do và object ảnh hưởng.</td>
+<td>Không sửa netlist debug rồi gọi project đã fix. Không waive khi nguyên nhân chưa rõ.</td>
+</tr>
+<tr>
+<th scope="row">10</th>
+<td>Rerun và closure</td>
+<td>Same rule/state/scope trong phạm vi so sánh; input đã đổi được ref/hash, diff old/new, regression cases, waiver được duyệt.</td>
+<td>Không công bố sign-off nếu delta chưa giải thích, SKIPPED/unresolved còn ảnh hưởng.</td>
+</tr>
+</tbody></table></div>
+<h2>Tìm nhanh evidence trong log</h2>
+<p>Các ví dụ shell dưới chạy trên file của <strong>chính run đã được phép đọc</strong>. Từ khóa chỉ phục vụ tìm kiếm, không là format report hoặc rule names chính thức. Chữ hoa/thường và logger khác theo release.</p>
+<pre><code class="language-bash"># Đổi đường dẫn theo manifest; chỉ đọc, không chỉnh netlist.
+log=clp_run.log
+upf=project.upf
+pg=design_postroute_pg.v
+lib=selected_corner.lib
+grep -Ein &#39;\b(fatal|error|warning|unsupported|unresolved|black[ _-]?box|waiv(e|ed|er)|skip(ped)?|not evaluated)\b&#39; &quot;$log&quot; | head -120
+grep -En &#39;VDD_PCP_SS|VDD_MEM_SS|vdd_mem_supply|SOC_ON_PCP_OFF|set_isolation|set_level_shifter&#39; &quot;$upf&quot;
+grep -nF &#39;u_iso&#39; &quot;$pg&quot; | head -30
+grep -nE &#39;power_down_function|related_power_pin|related_ground_pin|pg_type&#39; &quot;$lib&quot; | head -60
+sha256sum -- &quot;$upf&quot; &quot;$pg&quot; &quot;$lib&quot; &quot;$log&quot;
+</code></pre>
+<p><strong>Lưu ý:</strong> gate instance có thể khai báo trên nhiều dòng; grep chỉ tìm điểm bắt đầu. Mở cả span và trace module ports/aliases tiếp theo. Nếu lib nén thì dùng <code>zgrep</code>/viewer phù hợp; tìm master đúng trước khi đọc attributes, không dùng kết quả grep của master khác. Log có thể lặp rule nhiều lần; không dùng số dòng grep thay counts trong summary.</p>
+<h2>Một violation record cần giữ thông tin gì?</h2>
+<pre><code class="language-text">EXAMPLE EVIDENCE RECORD — trường minh họa, không phải output Cadence
+run/checkpoint : &lt;rev / post-route Verify / UPF 3.0&gt;
+rule/severity  : &lt;exact from actual report; no fabricated ID&gt;
+state         : SOC_ON_PCP_OFF
+source → sink : &lt;pcp/driver pin&gt; → &lt;soc/receiver pin&gt;
+object        : &lt;exact instance path&gt;/&lt;PG pin&gt;, master &lt;actual Liberty cell&gt;
+expected      : &lt;UPF strategy and supply&gt; requires valid clamp (e.g. 0)
+pin meaning   : &lt;Liberty Y role / related PG / function / power-down behavior&gt;
+actual        : &lt;netlist span&gt; binds the clamp supply pin to VDD_PCP
+impact        : &lt;this SOC sink and other fanout in scope, if verified&gt;
+triage        : &lt;root cause, owner, proposed change and affected revision&gt;
+closure       : &lt;same scenario re-run, result, coverage, evidence files&gt;
+</code></pre>
+<p><strong>Ví dụ xử lý:</strong> nếu lỗi chỉ do UPF bị apply nhầm hierarchy, owner có thể là CAD/flow, và đổi rail trong layout có thể làm design sai. Nếu Liberty đúng nhưng export sai, fix cách tạo PG Verilog. Nếu binding trên actual DB sai, mở instance trong Innovus và trace qua pin, port, net, rail tới nguồn, sửa ở implementation rồi xuất lại. Nếu source của intent sai về chức năng, xác nhận với Arch/RTL trước khi sửa UPF. Luôn kiểm netlist/DB release mới đã thực sự thay đổi.</p>
+<h2>Coverage matrix: đừng chỉ ghi một cột đếm lỗi</h2>
+<div class="table-scroll" role="region" aria-label="Bảng: Sau khi chạy: quy trình review và debug" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Case cần chứng minh</th>
+<th scope="col">Scenario</th>
+<th scope="col">Expected policy</th>
+<th scope="col">Kết quả nghiên cứu này</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">A · standalone LS vào SOC</th>
+<td>SOC_ON_PCP_ON</td>
+<td>Rail/type/direction theo strategy thật</td>
+<td><strong>Chưa có CLP report</strong>; rail pin đã được thảo luận.</td>
+</tr>
+<tr>
+<th scope="row">A · driver validity</th>
+<td>SOC_ON_PCP_OFF</td>
+<td>MEM ON không bảo đảm source còn ON</td>
+<td><strong>Chưa có CLP report</strong>; cần trace driver supply, path và rule.</td>
+</tr>
+<tr>
+<th scope="row">B · ISO minh họa PCP → SOC</th>
+<td>SOC_ON_PCP_OFF</td>
+<td>Clamp 0 nếu yêu cầu trên path và control hợp lệ</td>
+<td><strong>Illustrative</strong>, không phải project verdict.</td>
+</tr>
+<tr>
+<th scope="row">C · EN và inverter</th>
+<td>SOC_ON_PCP_OFF</td>
+<td>E và output behavior khớp strategy/model</td>
+<td><strong>Chưa xác nhận</strong>, cần model, trạng thái control và PG pin.</td>
+</tr>
+<tr>
+<th scope="row">D · SOC → PCP</th>
+<td>State/sink có yêu cầu bảo vệ</td>
+<td>Đọc đúng direction, sink supply và sequence</td>
+<td><strong>Chưa xác nhận</strong>, không mượn scenario của B.</td>
+</tr>
+<tr>
+<th scope="row">Full OFF</th>
+<td>SOC_OFF_PCP_OFF</td>
+<td>Không mặc định một sink active</td>
+<td>Cần chứng minh check nào applicable; không điền PASS tự động.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Nhãn nhóm nên dùng trong sheet của team</strong></p>
+<ul>
+<li><strong>PASS</strong> chỉ khi scope/check applicable và có evidence kết quả phù hợp.</li>
+<li><strong>FAIL</strong> khi có result/violation thật trong report.</li>
+<li><strong>WAIVED</strong> không phải PASS: phải có người duyệt, scope chính xác, lý do, expiry/impact và evidence.</li>
+<li><strong>NOT APPLICABLE</strong> cần nêu lý do kiến trúc hoặc strategy.</li>
+<li><strong>NOT EVALUATED</strong> dùng khi có chứng cứ run bỏ qua/check không chạy trên đối tượng.</li>
+<li><strong>UNKNOWN</strong> khi chưa đủ report hoặc tool không hiển thị granularity cần thiết. Dùng <strong>NOT RUN</strong> chỉ khi biết chưa hề chạy.</li>
+<li>Báo số violation raw và waived/disposition tách riêng nếu tooling cho phép. Chỉ so số giữa các run khi rule/state/scope, report filtering, hierarchy và method đánh đồng được.</li>
+</ul>
+</section>
+<section class="chapter" id="lab" aria-labelledby="h-lab"><p class="kicker">CHƯƠNG 10</p><h2 id="h-lab">Lab thủ công và mutation plan</h2><p><strong>Mục tiêu:</strong> cho thấy từng input thay đổi nghĩa của phép kiểm. Đây là kế hoạch để chạy trên <strong>bản sao được phép</strong>, không phải các phép thử đã thực hiện. Lưu một baseline đã review; giữ cố định release, flags, state coverage và các input khác; sửa một biến; chạy lại; đọc actual rule/severity thay vì ép report khớp dự đoán; khôi phục baseline để kiểm tính lặp lại. Không ghi đè netlist hoặc UPF sign-off. <a class="ref" href="#src-3" aria-label="Nguồn 3">[3]</a></p>
+<div class="table-scroll" role="region" aria-label="Bảng: Lab thủ công và mutation plan" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Mutation trên bản sao</th>
+<th scope="col">Chỉ thay gì?</th>
+<th scope="col">Kỳ vọng nếu check có coverage</th>
+<th scope="col">Nếu report không đổi, xem gì?</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">M01 · mất scope</th>
+<td>UPF: tên element của PCP thành một tên không resolve</td>
+<td>Quality/scope hoặc expected inventory giảm</td>
+<td>Read/apply options, warning severity, element selection count.</td>
+</tr>
+<tr>
+<th scope="row">M02 · bypass LS</th>
+<td>Netlist: một SOC sink nối net trước LS</td>
+<td>Missing/protection mismatch trên nhánh đó</td>
+<td>Actual source/sink supply/voltage, strategy selection, mapping và rule applicability.</td>
+</tr>
+<tr>
+<th scope="row">M03 · sai rail clamp</th>
+<td>PG Verilog: một ISO VDD từ SOC sang PCP</td>
+<td>Sai PG hoặc mất điều kiện clamp ở PCP OFF</td>
+<td>Có PG view thật? Power state/strategy và report đủ chi tiết?</td>
+</tr>
+<tr>
+<th scope="row">M04 · đảo polarity</th>
+<td>Logic control: bypass đúng một NOT trước enable</td>
+<td>Wrong enable/clamp behavior nếu kiểm tương ứng</td>
+<td>Master &amp; port map E/EN, function, constraint, actual control path.</td>
+</tr>
+<tr>
+<th scope="row">M05 · mất AON control</th>
+<td>PG Verilog: rail inverter cuối đổi SOC → PCP</td>
+<td>Control không hợp lệ trong state PCP OFF</td>
+<td>Role của inverter, low-power ownership, state coverage, opaque boundary.</td>
+</tr>
+<tr>
+<th scope="row">M06 · mất backup retention</th>
+<td>PG Verilog: VRET chuyển sang VDD_PCP</td>
+<td>Backup supply không live, retention connection sai</td>
+<td>Strategy chọn đúng flop chưa, cell VRET role và state.</td>
+</tr>
+<tr>
+<th scope="row">M07 · đọc sai model</th>
+<td>Manifest: dùng variant Liberty thiếu PG semantics (nếu có model thử nghiệm được duyệt)</td>
+<td>Missing pin/model hoặc quality issue có thể chặn check</td>
+<td>Link order, correct master, model warning và report setup.</td>
+</tr>
+<tr>
+<th scope="row">M08 · bỏ scenario</th>
+<td>Config: bỏ PCP OFF khỏi selection nếu supported, không sửa baseline production</td>
+<td>Coverage giảm dù error count có thể giảm</td>
+<td>Rule-state profile và evidence impact; giữ distinct from design fix.</td>
+</tr>
+<tr>
+<th scope="row">M09 · stale export</th>
+<td>Dùng PG netlist revision cũ với intent mới trong sandbox</td>
+<td>Association hay violation có thể khác, hoặc false clean</td>
+<td>Hash/input lineage, không sửa implementation trước khi loại setup.</td>
+</tr>
+</tbody></table></div>
+<figure id="figure-lab"><div class="svg-scroll" tabindex="0" role="region" aria-label="Hình 16. Thay một biến mỗi lượt, lưu bằng chứng và khôi phục baseline."><svg xmlns="http://www.w3.org/2000/svg" lang="en" xml:lang="en" viewBox="0 0 1000 291" role="img" aria-labelledby="f-lab-title" font-family="system-ui,Arial,sans-serif"><title id="f-lab-title">Controlled mutation loop</title><defs><marker id="f-lab-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#1b5d92"/></marker><marker id="f-lab-green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#126451"/></marker><marker id="f-lab-violet" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#5f4694"/></marker><marker id="f-lab-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#86500b"/></marker><marker id="f-lab-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9e3041"/></marker><marker id="f-lab-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#4a5e72"/></marker></defs><rect width="1000" height="291" fill="#f8fbfe"/><text x="33" y="40" font-size="24" font-weight="780" fill="#1b5d92" text-anchor="start">Change one variable per experimental run</text><rect x="34" y="75" width="213.5" height="105" rx="12" fill="#e7f7ef" stroke="#126451" stroke-opacity=".45" stroke-width="1.5"/><text x="140.75" y="109.5" font-size="21" font-weight="790" fill="#126451" text-anchor="middle">Baseline</text><text x="140.75" y="133.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Freeze manifests</text><text x="140.75" y="152.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">and validate coverage</text><path d="M251.5 127.5L266.5 127.5" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-lab-blue)"/><rect x="273.5" y="75" width="213.5" height="105" rx="12" fill="#fff4df" stroke="#86500b" stroke-opacity=".45" stroke-width="1.5"/><text x="380.25" y="109.5" font-size="21" font-weight="790" fill="#86500b" text-anchor="middle">Mutation</text><text x="380.25" y="133.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">One scope, rail or</text><text x="380.25" y="152.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">path change</text><path d="M491 127.5L506 127.5" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-lab-blue)"/><rect x="513" y="75" width="213.5" height="105" rx="12" fill="#e9f3ff" stroke="#1b5d92" stroke-opacity=".45" stroke-width="1.5"/><text x="619.75" y="109.5" font-size="21" font-weight="790" fill="#1b5d92" text-anchor="middle">Compare</text><text x="619.75" y="133.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Read exact rule and</text><text x="619.75" y="152.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">scope from actual log</text><path d="M730.5 127.5L745.5 127.5" fill="none" stroke="#1b5d92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f-lab-blue)"/><rect x="752.5" y="75" width="213.5" height="105" rx="12" fill="#f2edfd" stroke="#5f4694" stroke-opacity=".45" stroke-width="1.5"/><text x="859.25" y="109.5" font-size="21" font-weight="790" fill="#5f4694" text-anchor="middle">Restore</text><text x="859.25" y="133.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">Rerun baseline</text><text x="859.25" y="152.5" font-size="15" font-weight="520" fill="#4a5e72" text-anchor="middle">to check repeatability</text><text x="500" y="222" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">If the report is unchanged, recheck applicability, rule selection and input identity.</text><text x="500" y="253" font-size="16" font-weight="550" fill="#4a5e72" text-anchor="middle">Expected mechanism is not an observed CLP outcome.</text></svg></div><figcaption>Hình 16. Thay một biến mỗi lượt, lưu bằng chứng và khôi phục baseline.</figcaption><div class="fig-controls"><button type="button" class="export" data-fig="lab">Tải SVG của hình</button><span>Vuốt ngang để xem toàn bộ hình trên điện thoại.</span></div></figure>
+
+
+<h2>Mini-lab tương tác: một ISO và hai rail</h2>
+<div class="demo" id="iso-demo"><h3>Thử đối chiếu rail và control</h3><div class="demo-controls"><label>Power state<select id="d-state"><option value="sleep">SOC_ON_PCP_OFF</option><option value="active">SOC_ON_PCP_ON</option><option value="off">SOC_OFF_PCP_OFF</option></select></label><label>Actual u_iso/VDD<select id="d-rail"><option value="soc">VDD_SOC</option><option value="pcp">VDD_PCP</option></select></label><label>ISO_REQ / control<select id="d-ctrl"><option value="auto">Theo state minh họa</option><option value="yes">Assert = 1</option><option value="no">Deassert = 0</option><option value="lost">Không bảo đảm</option></select></label></div><dl class="demo-values"><div><dt>Rail cấp ISO</dt><dd id="d-power"></dd></div><div><dt>ISO_REQ</dt><dd id="d-request"></dd></div><div><dt>Giá trị Y</dt><dd id="d-y"></dd></div></dl><p id="d-result" aria-live="polite" class="result"></p><noscript><p>Trình duyệt tắt JavaScript. Xem sơ đồ và bảng isolation để đối chiếu tĩnh.</p></noscript></div>
+
+
+<p>Mô hình tương tác dùng <strong>một bit A = 1 khi PCP ON</strong>, ISO active-high, clamp 0 và rail expected VDD_SOC. Khi PCP OFF, A được xem là không bảo đảm. Khi sai rail hoặc control không còn hợp lệ, kết quả <strong>không bảo đảm</strong> không đồng nghĩa đã quan sát một X trên silicon. Dùng công cụ để hiểu một thay đổi có thể ảnh hưởng data/rail expectation; sau đó quay lại log thật để xác nhận rule.</p>
+</section>
+<section class="chapter" id="handoff" aria-labelledby="h-handoff"><p class="kicker">CHƯƠNG 11</p><h2 id="h-handoff">Bàn giao sign-off: báo cái đã chứng minh, khoanh cái còn thiếu</h2><p><strong>Nếu chỉ có 10 phút:</strong> (1) kiểm mode/top/revision và PG view; (2) mở log quality và unresolved; (3) lấy một state PCP OFF, trace một crossing representative qua đủ bốn nguồn bằng chứng; (4) kiểm waiver/coverage trước khi nói PASS; (5) lưu kết quả và owner của gap.</p>
+<h3>Gói artifact nên lưu theo checkpoint</h3>
+<div class="table-scroll" role="region" aria-label="Bảng: Bàn giao sign-off: báo cái đã chứng minh, khoanh cái còn thiếu" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Artifact</th>
+<th scope="col">Vai trò</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Manifest + SHA-256 + run timestamp</th>
+<td>Tái lập đúng release, files, scope và flags, không phụ thuộc symlink hiện tại.</td>
+</tr>
+<tr>
+<th scope="row">Dofile/wrapper + full stdout/stderr</th>
+<td>Xác minh load order, invoked check, skip, errors và kết quả thật.</td>
+</tr>
+<tr>
+<th scope="row">Domain/supply/state and coverage exports hoặc ảnh object report</th>
+<td>Chứng minh các đối tượng tối thiểu đã resolve và selected.</td>
+</tr>
+<tr>
+<th scope="row">Summary + detailed violations + waivers</th>
+<td>Triage, phân scope, tracked exceptions và trạng thái sau fix.</td>
+</tr>
+<tr>
+<th scope="row">Case evidence (UPF, Liberty, PG path, DB view nếu cần)</th>
+<td>Cho phép tái dựng expected vs actual và review debug.</td>
+</tr>
+<tr>
+<th scope="row">ECO diff + rerun + disposition</th>
+<td>Chứng minh nguyên nhân đã sửa, không mất coverage hoặc sinh lỗi khác.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ví dụ cách ghi status đúng với dữ liệu hiện có:</strong> “Đã xác định hướng rail LS VDD_MEM → VDD_SOC từ trace trước đây. Cần tên master, PG export đúng checkpoint, UPF resolved states, dofile, log và report để xác nhận tool đã evaluate đúng scenario. Chưa có căn cứ kết luận CLP PASS/FAIL của project.”</p>
+<p><strong>Bước đem áp vào run của Nam:</strong> bắt đầu từ post-route PG view mới nhất, chọn <code>SOC_ON_PCP_OFF</code>, lấy một crossing đã trace và điền record ở chương review. Sau đó so với Genus checkpoint để phân biệt khác biệt do mapping và do routing/PG export. Khi có những phần đã được phép chia sẻ, hữu ích nhất là banner/tool release, dofile đã che đường dẫn nội bộ, power state/một strategy, trích đúng Liberty master, một instance PG, và report slice có rule + endpoint/state. Không cần gửi cả design để thực hành một case.</p>
+</section><section class="bibliography" id="sources"><div class="kicker">NGUỒN THAM KHẢO</div><h2>Tài liệu gốc và cách dùng</h2><ol><li id="src-1"><a href="https://www.cadence.com/en_US/home/resources/datasheets/encounter-conformal-low-power-ds.html">Cadence · Conformal Low Power Datasheet</a>. Nguồn chính cho input classes, structural/functional checks, derived supply/crossing, GUI, equivalence, UPF 3.0 và XL/GXL.</li><li id="src-2"><a href="https://community.cadence.com/cadence_blogs_8/b/di/posts/virtuosity-conserve-power-verifying-a-design-using-conformal-low-power">Cadence · Verifying a Design Using Conformal Low Power</a>. Ví dụ flow IEEE 1801 + PG physical Verilog và report theo severity. Không coi các bước custom/mixed-signal trong bài là bắt buộc cho digital.</li><li id="src-3"><a href="https://www.cadence.com/en_US/home/training/all-courses/86284.html">Cadence · Conformal Low Power Verification Using IEEE 1801</a>. Phạm vi khóa thực hành quality, structural, functional và non-equivalence.</li><li id="src-4"><a href="https://support1.cadence.com/public/docs/content/20468939.html">Cadence Support · IEEE 1801 Flow in Cadence Tools</a>. Trang giới thiệu demo setup/run và debug quality trong CLP Verify. Nội dung đầy đủ có thể cần quyền support.</li><li id="src-5"><a href="https://standards.ieee.org/ieee/1801/5719/">IEEE SA · IEEE 1801-2015</a>. Bản chuẩn tương ứng UPF 3.0; xem tài liệu chuẩn và command reference của release cho cú pháp/semantics cụ thể.</li><li id="src-6"><a href="https://www.accellera.org/resources/videos/upf-tutorial-2013">Accellera · IEEE 1801 UPF tutorial</a>. Tài liệu nền về domain, supply sets, power states và strategies. Tutorial cũ hơn 3.0, không thay chuẩn 2015.</li><li id="src-7"><a href="https://support1.cadence.com/public/docs/content/20484970.html">Cadence Support · How to Resolve PG Pin Error in CLP Verify</a>. Tham chiếu vendor cho ví dụ lỗi 1801_LIB_NO_PG_PIN khi đọc IEEE 1801. Trang nội dung có thể yêu cầu tài khoản.</li><li id="src-8"><a href="https://support1.cadence.com/public/docs/content/20515120.html">Cadence Support · How to Use Conformal Low Power</a>. Phân biệt Verify mode và Equivalence Checker mode; không khẳng định mọi dự án phải chạy cùng một bộ sign-off.</li><li id="src-9"><a href="https://www.cadence.com/en_US/home/training/all-courses/86155.html">Cadence · Fundamentals of IEEE 1801 Low-Power Specification Format</a>. Vai trò IEEE 1801 và các strategy isolation, level shifter, retention qua nhiều giai đoạn.</li><li id="src-10"><a href="https://www.cadence.com/en_US/home/tools/digital-design-signoff/conformal-ai-studio.html">Cadence · Conformal AI Studio</a>. Bối cảnh tên sản phẩm mới hơn. Đối chiếu release thực của dự án, không lẫn với câu hỏi CLI lịch sử.</li></ol><p class="rulefoot">Diễn giải theo tài liệu công khai và các ví dụ SOC/PCP của nghiên cứu. Không chép manual, không công bố dữ liệu design thật. SVG vẽ riêng, có thể tải độc lập. Bài mở offline; chỉ cần mạng khi mở nguồn tham khảo.</p></section><p class="footer"><a href="#top">Về đầu tài liệu</a> · Conformal Low Power research for Nam Võ</p></main></div><script>document.documentElement.classList.add("js");const $=q=>document.querySelector(q);const toc=$(".toc");if(matchMedia("(max-width: 565px)").matches)toc.open=false;document.addEventListener("click",e=>{const b=e.target.closest("button.export");if(!b)return;const s=b.closest("figure").querySelector("svg").cloneNode(true);const v=s.getAttribute("viewBox").split(" ");s.setAttribute("width",v[2]);s.setAttribute("height",v[3]);const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="CLP_"+b.dataset.fig+".svg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);});function run(){const state=$("#d-state").value,pg=$("#d-rail").value,custom=$("#d-ctrl").value;const need=state==="sleep",sink=state!=="off",pcp=state==="active",on=pg==="soc"?sink:pcp,req=custom==="auto"?(need?"yes":"no"):custom;const out=$("#d-result");$("#d-power").textContent=(pg==="soc"?"VDD_SOC":"VDD_PCP")+(on?" ON":" OFF");$("#d-request").textContent=req==="yes"?"1 (assert)":req==="no"?"0 (deassert)":"Không bảo đảm";let y,t,r;if(!sink){y="Không đánh giá";t="neutral";r="SOC receiver OFF trong mô hình. Không kết luận chức năng clamp cho sink này từ state toàn chip OFF."}else if(!on){y="Không bảo đảm";t="bad";r="Rail cấp clamp OFF. Điều kiện nguồn không đáp ứng dù ISO_REQ có assert."}else if(req==="lost"){y="Không bảo đảm";t="bad";r="Nguồn ISO hợp lệ, nhưng đường control không bảo đảm. Cần trace driver và mọi inverter/buffer."}else if(req==="yes"){y="0 (clamp)";t=(need&&pg==="soc")?"good":"neutral";r=need?"Trong mô hình này, rail clamp còn ON và request đúng nên Y giữ được 0.":"Clamp đang assert ở Active. Có thể sai protocol nếu state Active yêu cầu truyền dữ liệu."}else if(!pcp){y="Không bảo đảm";t="bad";r="PCP OFF nhưng ISO chưa assert. Input A không bảo đảm và model không bảo vệ sink."}else{y="1 (data A)";t=pg==="soc"?"good":"neutral";r=pg==="soc"?"Hai rail ON và ISO nhả, nên Y theo A trong mô hình.":"Y có thể truyền ở ON/ON, nhưng binding khác rail clamp mong đợi VDD_SOC. Hãy kiểm mode PCP OFF."}$("#d-y").textContent=y;out.dataset.tone=t;out.textContent=r;}["#d-state","#d-rail","#d-ctrl"].forEach(k=>$(k).addEventListener("change",run));run();</script></body></html>
