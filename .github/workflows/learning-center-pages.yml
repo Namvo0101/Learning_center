@@ -23,6 +23,40 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Generate document update dates from Git history
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          vn = timezone(timedelta(hours=7))
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8').split('\0')
+          sources = sorted(name for name in tracked if name and '/' not in name
+                           and Path(name).suffix.lower() in ('.html', '.htm')
+                           and name.lower() != 'index.html')
+          metadata = {}
+          for name in sources:
+              raw = subprocess.check_output(
+                  ['git', '--literal-pathspecs', 'log', '-1', '--format=%cI', 'HEAD', '--', name],
+                  text=True
+              ).strip()
+              if not raw:
+                  raise RuntimeError(f'No commit timestamp for {name}')
+              dt = datetime.fromisoformat(raw).astimezone(vn)
+              metadata[name] = {
+                  'iso': dt.isoformat(timespec='seconds'),
+                  'display': dt.strftime('%d/%m/%Y · %H:%M')
+              }
+              print(f'{name}: {dt.isoformat(timespec="seconds")}')
+          output = Path('_data/nav_document_updates.json')
+          output.parent.mkdir(exist_ok=True)
+          output.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(f'Generated Git update dates for {len(metadata)} documents.')
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Build existing Jekyll index
@@ -128,6 +162,52 @@ jobs:
               print(f'Home ready: {source.name}')
           assert home.read_bytes() == homepage
           print(f'Processed {len(sources)} document(s). Source files and rendered index preserved.')
+          PY
+      - name: Verify published document update dates
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          expected = json.loads(Path('_data/nav_document_updates.json').read_text(encoding='utf-8'))
+
+          class Catalog(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.file = None
+                  self.cards = {}
+                  self.label = False
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'article' and 'doc' in (a.get('class') or '').split():
+                      self.file = a.get('data-file')
+                      if self.file in self.cards:
+                          raise RuntimeError(f'Duplicate document: {self.file}')
+                      self.cards[self.file] = []
+                  if self.file is not None and tag == 'time' and 'updated-at' in (a.get('class') or '').split():
+                      self.cards[self.file].append([a.get('datetime'), ''])
+                      self.label = True
+              def handle_data(self, data):
+                  if self.label and self.file is not None:
+                      self.cards[self.file][-1][1] += data
+              def handle_endtag(self, tag):
+                  if tag == 'time':
+                      self.label = False
+                  if tag == 'article':
+                      self.file = None
+                      self.label = False
+
+          catalog = Catalog()
+          catalog.feed(Path('_site/index.html').read_text(encoding='utf-8'))
+          catalog.close()
+          assert set(catalog.cards) == set(expected), 'Published catalog does not match tracked documents'
+          for name, meta in expected.items():
+              label = 'Cập nhật: ' + meta['display'] + ' (UTC+7)'
+              assert catalog.cards[name] == [[meta['iso'], label]], f'Incorrect update date for {name}: {catalog.cards[name]}'
+              print(f'Update date verified: {name} | {label}')
+          print(f'Verified update dates for {len(expected)} published documents.')
           PY
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
