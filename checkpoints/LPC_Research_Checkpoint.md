@@ -1,0 +1,50 @@
+# Project 01 · Cadence Conformal Low Power Check (LPC)
+Checkpoint 13/12/2026 ICT · Đang nghiên cứu · [Quy tắc chung](README.md)
+
+## Mục tiêu và toàn bộ phạm vi công việc
+- Tài liệu training Physical Design về Cadence CLP với IEEE 1801-2015 / UPF 3.0 từ post-synthesis đến post-route. Dùng HTML nghiên cứu chi tiết, không làm lại slide hay phụ thuộc HTML cũ để suy diễn checker. Tiếng Việt và thuật ngữ kỹ thuật Anh; hình/SVG chỉ dùng tiếng Anh để tái sử dụng.
+- Với từng nhóm checker: input nào, lấy field nào, resolve ra object nào, so với gì, bằng chứng log/report nào chứng minh và PD cần kiểm theo trình tự nào. Dùng một crossing cụ thể. Phân biệt thứ tự ngữ nghĩa chuẩn với thứ tự engine quan sát được. Không bịa checker ID, lệnh, log hay kết quả chạy.
+- Ví dụ nhất quán PCP (VDD_PCP, switchable) → SOC (VDD_SOC, always-on tương đối với PCP sleep). VDD_MEM nếu xuất hiện là supply handle của PCP, không tự thành domain thứ ba; hình power switch là minh họa, không khẳng định có PSW ở thiết kế thật. Không áp LS-before-ISO như quy tắc phổ quát.
+- Chủ động tìm nguồn sơ cấp, rà lại tài liệu, ghi rõ chuẩn/năng lực công cụ/suy luận/bằng chứng release. Lưu nhật ký, phần chưa giải quyết và kế hoạch; báo cáo hằng ngày. Chỉ cập nhật HTML khi có cải tiến đã kiểm; xác minh Git readback, workflow, Pages.
+
+## File và bản đã hoàn thành
+Repo [Learning_center](https://github.com/Namvo0101/Learning_center), branch main, [GitHub Pages](https://namvo0101.github.io/Learning_center/). Blob là mã phiên bản nội dung của chính file tại thời điểm kiểm, không phải commit toàn repo.
+
+| Bản | Phiên bản tại snapshot | Vai trò |
+|---|---|---|
+| [CLP_UPF3_Log_and_Checker_Evidence.html](https://github.com/Namvo0101/Learning_center/blob/main/CLP_UPF3_Log_and_Checker_Evidence.html) | [5f7da53](https://github.com/Namvo0101/Learning_center/commit/5f7da539bf67ebc45aacfff654e0f5c8c4fa9251), blob 91661b2cf11a468491fd127f1a830d913ec23518 | Tài liệu chính; [C04 PG binding](https://namvo0101.github.io/Learning_center/CLP_UPF3_Log_and_Checker_Evidence.html#c04-pg-binding), Pages run 48926353572 success, QA desktop/mobile, 9 English SVGs và TSV |
+| [Conformal_Low_Power_items_checking.html](https://github.com/Namvo0101/Learning_center/blob/main/Conformal_Low_Power_items_checking.html) | [712ea35](https://github.com/Namvo0101/Learning_center/commit/712ea352b6185905ca0a2ead49461b2c4b34906e), blob dc8f26b1b7dd9c80c04911cd894e5f52520190dd | Tài liệu bổ trợ 6 nhóm extended checks, đã kiểm có trên main |
+| [Multi_Voltage_Domain_Energy_and_Leakage.html](https://github.com/Namvo0101/Learning_center/blob/main/Multi_Voltage_Domain_Energy_and_Leakage.html) | [621210e](https://github.com/Namvo0101/Learning_center/commit/621210e441299dbedecf159be9b968602b7b6ea5), blob 5edab2761c729ea46c57b1c86bcc7e24fa4954c7 | [Audit công thức](https://namvo0101.github.io/Learning_center/Multi_Voltage_Domain_Energy_and_Leakage.html#audit); Pages run 48709329850 success |
+| [Low_Power_and_relations_in_chip.html](https://github.com/Namvo0101/Learning_center/blob/main/Low_Power_and_relations_in_chip.html) | blob 02e7590244382f35fa5674bffc1da37e032ce759 | Nghiên cứu kiến trúc và thành phần |
+| [CLP_knowledge_sharing_guideline.html](https://github.com/Namvo0101/Learning_center/blob/main/CLP_knowledge_sharing_guideline.html) | blob e5a77c167355ec7a58801b4b733e8c87340dde91 | Dàn ý chia sẻ, không phải tài liệu checker chính |
+| [index.html](https://github.com/Namvo0101/Learning_center/blob/main/index.html) | blob e7b0231112223b09cba6c7fdfbfd54f68791d012 | Chỉ mục repo, không cần sửa để bàn giao checkpoint |
+
+Các mốc: 9f3d722 evidence guide; 8c7abab chuẩn bị khác chạy CLP; f6940ab trace PCP→SOC; 98ad0e1 isolation; ca59a48 metadata vs strategy; f6b4568 LS threshold/variation. Bản slide HTML độc lập đã bàn giao trước đây; thay hướng sang nghiên cứu, không mở lại nhiệm vụ slide. Kiểm HTML/Pages không chứng minh chạy CLP.
+
+## Kết quả đã đối chiếu
+- [IEEE 1801-2015](https://standards.ieee.org/ieee/1801/5719/) là edition UPF 3.0 của dự án. [Văn bản chuẩn](https://iccircle.com/static/upload/img20240918121950.pdf): §5.7 precedence; §6.40 attribute tùy biến không tự thành strategy; §6.44 isolation; §6.45 level shifting; §6.55 mapping không chứng minh dây PG; §8.3 semantic phases không phải thứ tự checker Cadence.
+- C05: trace nguồn logic driver/receiver, strategy hiệu lực theo scope và branch. Không lấy VDDI thay cho nguồn driver. Tách PG cho clamp và PG của control inverter; xem wrapper/includes/generated UPF để tìm nơi custom metadata thực sự được dùng.
+- C04: fixture ON/ON, cùng ground, 0.80→0.89 V và threshold 100 mV cho gap nominal 90 mV (không vượt); thêm +2% variation cho receiver đặt đầu trên ở 0.9078 V, gap 107.8 mV (vượt theo giả định). Không phải kết quả đo. Đối chứng sau giữ branch/model/A/Y/VDDI/VSS/state/intent và chỉ đổi u_ls/VDDO từ VDD_SOC sang VDD_PCP: sai binding tại pin nếu expected là VDD_SOC; không chứng minh rail short hay CLP fail.
+- [Cadence datasheet](https://www.cadence.com/en_US/home/resources/datasheets/encounter-conformal-low-power-ds.html) phân biệt supply abstract từ intent với physical Verilog/Liberty. [Liberty Reference](https://zao111222333.github.io/liberty-db/2020.09/reference_manual.html) mô tả PG roles và power_down_function. [Prepare/Run ví dụ Cadence](https://community.cadence.com/cadence_blogs_8/b/cic/posts/virtuosity-conserve-power-verification-using-conformal-low-power) là flow Virtuoso, không áp menu/lệnh lên mọi batch run. [Cadence tip lịch sử](https://community.cadence.com/cadence_technology_forums/f/logic-design/2516/tip-of-the-month-oct-2007-level-shifter-checking) minh họa run options khác với report filter/waiver; tên lệnh/rule cũ không chứng minh release đang dùng.
+- Sáu nhóm extended: **library consistency**: Liberty + các view được nạp như LEF/Verilog/library intent; so master/pin & signal/PG roles. **Intent quality**: UPF + design hierarchy/scope, kiểm syntax, semantics, resolution, state/strategy. **Structural**: PG Verilog + Liberty + resolved intent; kiểm instance, pin, crossing/controls. **User rule**: rule thực tế, start/end/scope và graph; không suy từ tên attribute. **Functional**: models, control logic, states, assumptions; hỏi clamp/retention có đúng trong trạng thái xét không, không đồng nghĩa golden/revised LEC. **Circuit**: capability transistor (GXL), cần SPICE/CDL, mapping, PG/voltage conditions tương ứng; không đồng nghĩa full SPICE/IR-drop/leakage sign-off. Không giả định mọi check đều cần LEF/DEF/SPICE.
+- Multi-voltage: Q=CV là độ lớn điện tích mỗi bản. Supply energy CV²; stored ½CV². 20 fF, 1.0 vs. 0.8 V: 20 vs. 12.8 fJ từ nguồn. P≈αCV²f khi α đếm 0→1 trên chu kỳ. Giảm f tạo timing slack chứ không tự giảm VDD/delay. Năng lượng leakage còn tùy runtime/PVT. [MIT CMOS power](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/), [Sakurai–Newton delay](https://courses.ece.ucsb.edu/ECE125/125_W11Banerjee/Lectures/SAK90a.pdf), [MIT subthreshold](https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/resources/mit6_012f09_lec12/).
+
+## Đang làm, chưa làm, và điểm tiếp nối
+1. Worksheet chưa publish: trên một pin/bit + driver/receiver + state pair, tách **strategy chưa áp/chưa biết**, **strategy áp nhưng PG sai**, **check chưa chạy/visibility chưa biết**. Một net name không xác định duy nhất branch fanout. Không có tên strategy chưa đủ kết luận không cần LS vì còn state-based inference. Không lỗi hiển thị chưa chứng minh pass.
+2. Thu bằng chứng theo chuỗi: top/scope + version/run → library bind/black boxes → resolved UPF và branch → PG actual đối chiếu expected → checker bật/applicable → raw, filtered và waived results. A/B chỉ thay PG đã có. Thí nghiệm chỉ thay intent hoặc chỉ thay report visibility vẫn chưa chạy; dùng scratch, không làm yếu sign-off thật.
+3. Thiếu release/dofile/log có thể chia sẻ, bằng chứng rule và actual coverage. Nếu có dữ liệu đã được phép, chỉ lấy excerpt tối thiểu và không đưa lên GitHub. Không có thì đánh dấu unknown; không đoán rule ID.
+4. Nối từ mục C04, dùng worksheet rồi kiểm trùng với trang extended. Sửa đúng file mục tiêu khi có cải tiến kiểm chứng được. QA anchor, English SVG/TSV, responsive 390/1440, readback Git, Actions, Pages/index. Chưa verify deploy thì ghi pending, không commit lại chỉ vì workflow còn chạy.
+5. Ý tưởng CLI analyzer chưa phải dự án được giao riêng. Smoke test tùy chọn chỉ dùng fixture công khai: binding đúng, sai và không có thông tin; kết luận thứ ba phải là unknown. Chưa thử bằng CLI của công ty, không cần quyền truy cập đó.
+
+Lịch: hai lượt hằng ngày theo giờ Việt Nam: nghiên cứu và lưu nhật ký ban ngày, tổng hợp/báo cáo vào buổi tối. Không nhắn trùng ban ngày trừ blocker cần người dùng. Khôi phục giờ và task chính xác từ bản bàn giao riêng.
+
+## Các tài liệu kỹ thuật cũ và tham chiếu
+Chỉ mục phiên bản blob cùng snapshot. Không xem các bản cũ là nguồn chân lý thay cho evidence guide.
+
+- [Conformal_CLP_Doi_Chieu_UPF_PG.html](https://github.com/Namvo0101/Learning_center/blob/main/Conformal_CLP_Doi_Chieu_UPF_PG.html): eedccd5da70ea223cafec5b4ff7e1df5e166e5f6.
+- [Conformal_Low_Power_UPF3_Deep_Dive.html](https://github.com/Namvo0101/Learning_center/blob/main/Conformal_Low_Power_UPF3_Deep_Dive.html): 6e6717f45ec79760e9ead9c937a6d3dabb227d84.
+- [LPC.html](https://github.com/Namvo0101/Learning_center/blob/main/LPC.html): f6413c93ed9114ebedd66de8719036f767a7c4b8.
+- [LPC_soc_pcp.html](https://github.com/Namvo0101/Learning_center/blob/main/LPC_soc_pcp.html): 1cda57872daccd2929dc9485cc40eb251f994f94.
+- [Level_Shifter_UPF30.html](https://github.com/Namvo0101/Learning_center/blob/main/Level_Shifter_UPF30.html): 16f3cf5e7203b6cbcd9913406ef785584384ea1f.
+- [Level_Shifter_UPF30_Tu_Lenh_Den_Mach.html](https://github.com/Namvo0101/Learning_center/blob/main/Level_Shifter_UPF30_Tu_Lenh_Den_Mach.html): 1c02f626d9453bc7b8239e73e5b9ef4b4570f7d2.
+- [Physical_Design_Flow.html](https://github.com/Namvo0101/Learning_center/blob/main/Physical_Design_Flow.html): a4b3f8ed00e1fefcb7d78c269b6c64c49fd839d9.
