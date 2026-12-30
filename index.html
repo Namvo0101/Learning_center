@@ -41,6 +41,7 @@ layout: null
 {% elsif lower contains 'cts' or lower contains 'clock' %}{% assign category = 'CTS / Clock' %}
 {% elsif lower contains 'timing' or lower contains 'sta' or lower contains 'primetime' %}{% assign category = 'STA / Timing' %}{% endif %}
 {% case name %}
+{% when 'Collocation_English.html' %}{% assign title = 'Collocation English' %}{% assign desc = 'Tra cứu 20 chủ đề với IPA Mỹ, cách dùng, ví dụ Anh–Việt và các mục ôn theo ngày.' %}{% assign category = 'English' %}
 {% when 'LPC.html' %}{% assign title = 'UPF to Innovus | Low-power Architecture' %}{% assign desc = 'Kiến trúc low power và ánh xạ UPF vào Innovus database.' %}{% assign category = 'UPF / Low Power' %}
 {% when 'LPC_soc_pcp.html' %}{% assign title = 'UPF 3.0 to Innovus | SOC and PCP' %}{% assign desc = 'Minh họa SOC và PCP trong flow UPF 3.0.' %}{% assign category = 'UPF / Low Power' %}
 {% when 'Conformal_CLP_Doi_Chieu_UPF_PG.html' %}{% assign title = 'Conformal Low Power | Đối chiếu UPF, Liberty và PG Netlist' %}{% assign desc = 'Dữ liệu đầu vào và cơ chế đối chiếu kết nối nguồn.' %}{% assign category = 'Conformal / LPC' %}
