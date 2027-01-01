@@ -1,0 +1,67 @@
+[
+  [
+    "N-20270101-05-1",
+    5,
+    1,
+    "External dependency",
+    "/ɪkˈstɝnəl dɪˈpɛndənsi/",
+    "Yếu tố phụ thuộc bên ngoài; đầu vào hoặc công việc nằm ngoài phạm vi kiểm soát trực tiếp của nhóm",
+    "[NP] An external dependency (số ít); external dependencies (số nhiều). Dùng have an external dependency on + người/nhóm/đầu vào hoặc identify/manage external dependencies. Trong quản lý dự án, external nghĩa là bên ngoài phạm vi đang xét, không nhất thiết bên ngoài công ty. Phân biệt dependency on + đối tượng với depend on (động từ).",
+    "The layout review has an external dependency on the interface specification from another team.",
+    "Buổi rà soát layout có một yếu tố phụ thuộc bên ngoài: tài liệu đặc tả giao diện do nhóm khác cung cấp.",
+    "2027-01-01",
+    ""
+  ],
+  [
+    "N-20270101-05-2",
+    5,
+    1,
+    "Temporary workaround",
+    "/ˈtɛmpəˌɹɛɹi ˈwɝkəɹaʊnd/",
+    "Cách xử lý tạm thời để tiếp tục công việc khi vấn đề chưa được giải quyết triệt để",
+    "[NP] A temporary workaround; use/find/implement a temporary workaround for + vấn đề. Workaround là danh từ đếm được, viết liền một từ; work around + vấn đề là cụm động từ. Khác permanent fix (giải pháp sửa dứt điểm) vì workaround chỉ giúp tránh hoặc giảm tác động của vấn đề trong lúc chờ sửa chính thức.",
+    "We used a temporary workaround to open the report while the export bug was being fixed.",
+    "Chúng tôi dùng một cách xử lý tạm thời để mở báo cáo trong khi lỗi xuất tệp đang được sửa.",
+    "2027-01-01",
+    ""
+  ],
+  [
+    "N-20270101-05-3",
+    5,
+    1,
+    "Escalate an issue",
+    "/ˈɛskəˌleɪt ən ˈɪʃuː/",
+    "Chuyển một vấn đề lên người hoặc cấp có thẩm quyền cao hơn để xử lý",
+    "[VP] Escalate + an/the issue + to + người/cấp xử lý. Dùng an issue khi chưa xác định, the issue khi đã biết. Trong môi trường công việc, chủ động escalate an issue nhằm xin hỗ trợ hoặc quyết định vượt thẩm quyền của nhóm; không có nghĩa là cố làm vấn đề nghiêm trọng hơn. An issue escalates là vấn đề tự trở nên nghiêm trọng hơn.",
+    "If the supplier misses the new deadline, we’ll escalate the issue to the project manager.",
+    "Nếu nhà cung cấp không kịp thời hạn mới, chúng tôi sẽ chuyển vấn đề lên quản lý dự án để xử lý.",
+    "2027-01-01",
+    ""
+  ],
+  [
+    "N-20270101-05-4",
+    5,
+    1,
+    "Outstanding action",
+    "/ˌaʊtˈstændɪŋ ˈækʃən/",
+    "Việc được giao nhưng chưa hoàn thành, hạng mục còn tồn đọng",
+    "[NP] An outstanding action; outstanding actions (số nhiều); review/complete/close outstanding actions. Outstanding trong biên bản họp hoặc danh sách công việc nghĩa là còn chưa xử lý xong, không phải xuất sắc. Khi nhắc tới một hạng mục cụ thể, dùng the outstanding action; action item là mục công việc cần thực hiện, có thể đã hoàn thành hoặc chưa.",
+    "We have one outstanding action before the safety review: update the connectivity checklist.",
+    "Chúng tôi còn một việc chưa hoàn thành trước buổi rà soát an toàn: cập nhật danh sách kiểm tra kết nối.",
+    "2027-01-01",
+    ""
+  ],
+  [
+    "N-20270101-05-5",
+    5,
+    2,
+    "Contingency plan",
+    "/kənˈtɪndʒənsi plæn/",
+    "Kế hoạch dự phòng cho tình huống bất lợi có thể xảy ra",
+    "[NP] A contingency plan; develop/prepare a contingency plan for + tình huống hoặc in case + mệnh đề. Activate/implement the contingency plan nghĩa là kích hoạt/thực hiện kế hoạch dự phòng khi cần. Phân biệt với temporary workaround: contingency plan được chuẩn bị trước để ứng phó một khả năng bất lợi, còn workaround là cách tiếp tục làm việc dù vấn đề hiện tại chưa được sửa dứt điểm.",
+    "We need a contingency plan in case the verification report is delayed.",
+    "Chúng tôi cần một kế hoạch dự phòng trong trường hợp báo cáo kiểm chứng bị chậm.",
+    "2027-01-01",
+    ""
+  ]
+]
